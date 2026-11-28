@@ -521,6 +521,7 @@ export type NotificationPreferences = {
   approvals: boolean;
   failures: boolean;
   dailyDigest: boolean;
+  tenders?: boolean;
 };
 
 export type MessengerLink = {
@@ -1312,6 +1313,70 @@ export type TenderSettings = {
   maxScoresPerRun: number;
   profile: string;
   mailboxConnectionId?: string | null;
+  searchTerms?: string[];
+  lookbackDays?: number;
+  notify?: boolean;
+  notifyMinFit?: number;
+};
+
+export type TenderSearchHit = {
+  number: string;
+  title: string;
+  buyer?: string | null;
+  region?: string | null;
+  url: string;
+  publishedAt?: string | null;
+  deadlineAt?: string | null;
+  valueEur?: number | null;
+  description?: string | null;
+  imported: boolean;
+};
+
+export type DevStatus = "planning" | "planned" | "building" | "review" | "live" | "failed";
+
+export type DevProject = {
+  workflowId: string;
+  title?: string | null;
+  customer?: string | null;
+  status: DevStatus;
+  repoFullName?: string | null;
+  repoUrl?: string | null;
+  issueNumber?: number | null;
+  issueUrl?: string | null;
+  branch?: string | null;
+  prNumber?: number | null;
+  prUrl?: string | null;
+  checksStatus?: "pending" | "success" | "failure" | null;
+  previewUrl?: string | null;
+  vercelProjectId?: string | null;
+  lastError?: string | null;
+  mergedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type DevConfig = { github: boolean; owner?: string | null; vercel: boolean };
+
+export type DevPlan = {
+  repoName?: string;
+  summary?: string;
+  decisions?: string[];
+  structure?: string[];
+  apiContract?: { method?: string; path?: string; request?: string; response?: string }[];
+  envVars?: { name?: string; purpose?: string; secret?: boolean }[];
+  tasks?: { area?: string; title?: string; acceptance?: string[] }[];
+  acceptanceChecks?: string[];
+  openQuestions?: string[];
+  issueTitle?: string;
+  issueBody?: string;
+};
+
+export type DevDetail = {
+  config: DevConfig;
+  vorgang: { id: string; title?: string | null; customerName?: string | null };
+  briefs: { kind: string; status: string; lastError?: string | null }[];
+  project?: DevProject | null;
+  plan?: DevPlan | null;
 };
 
 export type TenderManualInput = { title: string; url?: string | null; buyer?: string | null; deadline?: string | null; valueEur?: number | null; text: string };

@@ -1110,11 +1110,19 @@ export async function addTenderAction(input: TenderManualInput) {
   return tenderAction((token) => api.addTender(token, input), ["/ai/ausschreibungen"]);
 }
 
-export async function fetchTendersAction() {
+export async function fetchTendersAction(days?: number) {
   return tenderAction(async (token) => {
-    await api.fetchTenders(token);
+    await api.fetchTenders(token, days);
     return {};
   }, ["/ai/ausschreibungen"]);
+}
+
+export async function searchTendersAction(text: string | null, days: number) {
+  return tenderAction(async (token) => api.searchTenders(token, text, days), []);
+}
+
+export async function importTendersAction(numbers: string[]) {
+  return tenderAction(async (token) => api.importTenders(token, numbers), ["/ai/ausschreibungen"]);
 }
 
 export async function rescoreTenderAction(id: string) {
@@ -1173,6 +1181,45 @@ export async function sendWhatsAppTestAction(): Promise<ActionResult> {
 
   try {
     await api.sendWhatsAppTest(token);
+    return { ok: true };
+  } catch (error) {
+    return toFailure(error);
+  }
+}
+
+export async function devAction(workflowId: string, action: "start" | "setup" | "refresh"): Promise<ActionResult> {
+  const token = await getSessionToken();
+  if (!token) return noSession();
+
+  try {
+    await api.devAction(token, workflowId, action);
+    revalidatePath("/ai/entwicklung");
+    revalidatePath(`/ai/entwicklung/${workflowId}`);
+    return { ok: true };
+  } catch (error) {
+    return toFailure(error);
+  }
+}
+
+export async function devCommentAction(workflowId: string, text: string): Promise<ActionResult> {
+  const token = await getSessionToken();
+  if (!token) return noSession();
+
+  try {
+    await api.devComment(token, workflowId, text);
+    return { ok: true };
+  } catch (error) {
+    return toFailure(error);
+  }
+}
+
+export async function devMergeAction(workflowId: string): Promise<ActionResult> {
+  const token = await getSessionToken();
+  if (!token) return noSession();
+
+  try {
+    await api.devMerge(token, workflowId);
+    revalidatePath(`/ai/entwicklung/${workflowId}`);
     return { ok: true };
   } catch (error) {
     return toFailure(error);

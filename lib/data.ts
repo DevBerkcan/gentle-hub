@@ -294,3 +294,14 @@ export const getAgentNamesData = cache(async () => {
   setAgentNames(result.names);
   return result;
 });
+
+export const getDevProjectsData = cache(async () => {
+  const { token } = await requireAuth();
+  const [projects, vorgaenge] = await Promise.all([api.devProjects(token), api.vorgaenge(token)]);
+  return { ...projects, vorgaenge: vorgaenge.items };
+});
+
+export const getDevProjectData = cache(async (workflowId: string) => {
+  const { token } = await requireAuth();
+  return api.devProject(token, workflowId);
+});

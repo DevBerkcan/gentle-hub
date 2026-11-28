@@ -38,6 +38,10 @@ export function TenderSettingsForm({
     maxScoresPerRun: String(settings.maxScoresPerRun),
     profile: settings.profile,
     mailboxConnectionId: settings.mailboxConnectionId ?? "",
+    searchTerms: (settings.searchTerms ?? []).join(", "),
+    lookbackDays: String(settings.lookbackDays ?? 4),
+    notify: settings.notify ?? true,
+    notifyMinFit: String(settings.notifyMinFit ?? 65),
   });
 
   function set<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
@@ -61,6 +65,10 @@ export function TenderSettingsForm({
         maxScoresPerRun: Number(form.maxScoresPerRun) || 15,
         profile: form.profile,
         mailboxConnectionId: form.mailboxConnectionId || null,
+        searchTerms: list(form.searchTerms),
+        lookbackDays: Number(form.lookbackDays) || 4,
+        notify: form.notify,
+        notifyMinFit: Number(form.notifyMinFit) || 65,
       });
       if (!result.ok) {
         setError(result.error);
@@ -88,6 +96,8 @@ export function TenderSettingsForm({
         {agentName("tender-scout")} sucht automatisch
       </label>
       <div className="grid gap-3 sm:grid-cols-2">
+        {input("searchTerms", "Suchbegriffe bei TED", "Findet auch Ausschreibungen ohne passenden CPV-Code, z. B. Website, Internetauftritt, Onlineportal, Relaunch. Höchstens 15.")}
+        {input("lookbackDays", "Tage zurück pro Suche", "Automatische Suche: 4 reicht, weil zweimal am Tag gesucht wird. Höchstens 90.", { inputMode: "numeric" })}
         {input("cpv", "CPV-Codes", "72413000 Website-Gestaltung, 72420000 Internet-Entwicklung, 72415000 Webhosting, 72422000 Webanwendungen")}
         {input("regions", "Regionen (NUTS)", REGION_HINT)}
         {input("keywords", "Suchwörter (optional)", "Leer = alles aus den CPV-Codes. Sonst muss eines vorkommen, z. B. Relaunch, Website, Buchung.")}
@@ -108,6 +118,20 @@ export function TenderSettingsForm({
           <span className="text-[10.5px] text-muted">Mails aus diesem Postfach liest nur {agentName("tender-scout")} (Suchalarme der Portale), nicht {agentName("email-intelligence")}.</span>
           {errors.mailboxConnectionId && <span className="text-rose-600">{errors.mailboxConnectionId}</span>}
         </label>
+      </div>
+      <div className="flex flex-wrap items-end gap-3 rounded-[8px] border border-line p-3">
+        <label className="flex items-center gap-2 text-[12px] font-semibold text-ink">
+          <input type="checkbox" checked={form.notify} onChange={(event) => set("notify", event.target.checked)} />
+          Passende Ausschreibungen per Telegram/WhatsApp melden
+        </label>
+        <label className="flex flex-col gap-1 text-[11.5px]">
+          <span className="font-semibold text-ink">ab Passung</span>
+          <input className="input w-24" inputMode="numeric" value={form.notifyMinFit} onChange={(event) => set("notifyMinFit", event.target.value)} />
+        </label>
+        <span className="basis-full text-[10.5px] text-muted">
+          Nur wenn {agentName("tender-scout")} „Bewerben“ empfiehlt und die Frist noch offen ist. In der Nachricht tippst du „Bewerben“ oder „Lassen“. Wer welche Meldungen bekommt, stellt jede Person in ihren Messenger-Einstellungen ein.
+        </span>
+        {errors.notifyMinFit && <span className="text-[11.5px] text-rose-600">{errors.notifyMinFit}</span>}
       </div>
       <label className="flex flex-col gap-1 text-[11.5px]">
         <span className="font-semibold text-ink">Profil von Gentle Group</span>

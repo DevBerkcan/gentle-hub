@@ -18,7 +18,7 @@ const FIELDS: { key: keyof SiteIntake; label: string; placeholder?: string; type
 ];
 
 /** A customer from Instagram, phone or a fair. Defne writes the requirements, Lara can then build the site. */
-export function ManualVorgangForm() {
+export function ManualVorgangForm({ targetBase = "/ai/vorgaenge", submitLabel }: { targetBase?: string; submitLabel?: string } = {}) {
   const router = useRouter();
   const [values, setValues] = useState<SiteIntake>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -36,7 +36,7 @@ export function ManualVorgangForm() {
         setErrors(result.errors ?? {});
         return;
       }
-      router.push(`/ai/vorgaenge/${result.id}`);
+      router.push(`${targetBase}/${result.id}`);
     });
   }
 
@@ -76,7 +76,7 @@ export function ManualVorgangForm() {
       {error && <p className="text-[11.5px] text-rose-600">{error}</p>}
       <div>
         <button type="submit" className="btn btn-primary" disabled={pending}>
-          {pending ? "Lege an…" : "Vorgang anlegen"}
+          {pending ? "Lege an…" : (submitLabel ?? "Vorgang anlegen")}
         </button>
       </div>
     </form>

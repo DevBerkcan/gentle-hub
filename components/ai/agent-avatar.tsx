@@ -173,6 +173,15 @@ const PERSONAS: Record<string, Persona> = {
     ),
     accessory: "glasses",
   },
+  "tech-lead": {
+    palette: { light: "#bae6fd", base: "#0284c7", dark: "#0c4a6e", eye: "#f0f9ff" },
+    glyph: (
+      <g {...stroke}>
+        <path d="m55 84-4 4 4 4M65 84l4 4-4 4M61.5 82l-3 12" />
+      </g>
+    ),
+    accessory: "glasses",
+  },
   "tender-scout": {
     palette: { light: "#ddd6fe", base: "#7c3aed", dark: "#3b0764", eye: "#f5f3ff" },
     glyph: (

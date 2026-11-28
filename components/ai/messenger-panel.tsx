@@ -23,6 +23,7 @@ const PREFERENCE_LABELS: { key: keyof NotificationPreferences; label: string }[]
   { key: "approvals", label: "Freigaben und fertige Schätzungen" },
   { key: "failures", label: "Fehlgeschlagene Agentenläufe" },
   { key: "dailyDigest", label: "Morgendliche Zusammenfassung (ca. 7 Uhr)" },
+  { key: "tenders", label: "Neue passende Ausschreibungen (mit Bewerben/Lassen)" },
 ];
 
 export function MessengerPanel({ status }: { status: MessengerStatus }) {
@@ -268,7 +269,7 @@ function LinkedChat({ link, channel }: { link: MessengerLink; channel: "telegram
           <label key={item.key} className="inline-flex cursor-pointer items-center gap-2 text-[12px] text-ink">
             <input
               type="checkbox"
-              checked={preferences[item.key]}
+              checked={preferences[item.key] ?? true}
               onChange={(event) => setPreferences((current) => ({ ...current, [item.key]: event.target.checked }))}
               className="h-4 w-4 accent-[var(--accent)]"
             />

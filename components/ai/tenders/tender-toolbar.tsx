@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { addTenderAction, fetchTendersAction } from "@/app/actions";
 import type { TenderManualInput } from "@/lib/types";
 import { agentName } from "@/lib/agent-personas";
+import { TenderSearch } from "@/components/ai/tenders/tender-search";
 
 /** "Search TED now", paste a project from any portal, and refresh while Nora is still scoring. */
 export function TenderToolbar({ scoring }: { scoring: boolean }) {
@@ -22,12 +23,12 @@ export function TenderToolbar({ scoring }: { scoring: boolean }) {
     return () => clearInterval(timer);
   }, [scoring, router]);
 
-  function fetchNow() {
+  function fetchNow(days?: number) {
     setError(null);
     startTransition(async () => {
-      const result = await fetchTendersAction();
+      const result = await fetchTendersAction(days);
       if (!result.ok) setError(result.error);
-      else setMessage(`${agentName("tender-scout")} sucht bei TED. Neue Treffer erscheinen in ein bis zwei Minuten.`);
+      else setMessage(`${agentName("tender-scout")} sucht bei TED${days ? ` in den letzten ${days} Tagen` : ""}. Neue Treffer erscheinen in ein bis zwei Minuten.`);
       setTimeout(() => router.refresh(), 8_000);
     });
   }
@@ -71,13 +72,26 @@ export function TenderToolbar({ scoring }: { scoring: boolean }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className="btn btn-primary" disabled={pending} onClick={fetchNow}>
+        <button type="button" className="btn btn-primary" disabled={pending} onClick={() => fetchNow()}>
           Jetzt bei TED suchen
+        </button>
+        <button type="button" className="btn btn-secondary" disabled={pending} onClick={() => fetchNow(30)} title="Mit deinen Einstellungen, aber 30 Tage zurück">
+          Letzte 30 Tage durchsuchen
         </button>
         <span className="text-[11px] text-muted">{agentName("tender-scout")} sucht zweimal am Tag automatisch. Portal-Alarme kommen über das Ausschreibungs-Postfach.</span>
       </div>
       {message && <p className="text-[11.5px] text-emerald-700">{message}</p>}
       {error && <p className="text-[11.5px] text-rose-600">{error}</p>}
+
+      <details className="card p-4">
+        <summary className="cursor-pointer list-none text-[12.5px] font-semibold text-ink">
+          Freie Suche bei TED
+          <span className="ml-2 text-[11px] font-normal text-muted">eigene Suchbegriffe, bis 90 Tage zurück, Treffer auswählen</span>
+        </summary>
+        <div className="mt-4">
+          <TenderSearch />
+        </div>
+      </details>
 
       <details className="card p-4">
         <summary className="cursor-pointer list-none text-[12.5px] font-semibold text-ink">

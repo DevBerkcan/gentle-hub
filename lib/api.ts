@@ -87,6 +87,10 @@ import type {
   TenderSettings,
   TenderSourceStats,
   TenderStatus,
+  TenderSearchHit,
+  DevConfig,
+  DevDetail,
+  DevProject,
 } from "@/lib/types";
 
 export class ApiError extends Error {
@@ -602,7 +606,8 @@ export const api = {
   addTender: (token: string, input: TenderManualInput) =>
     request<{ id: string }>("/api/ai/tenders/manual", { method: "POST", token, body: input }),
 
-  fetchTenders: (token: string) => request<{ jobId: string }>("/api/ai/tenders/fetch", { method: "POST", token, body: {} }),
+  fetchTenders: (token: string, days?: number) =>
+    request<{ jobId: string }>(`/api/ai/tenders/fetch${days ? `?days=${days}` : ""}`, { method: "POST", token, body: {} }),
 
   rescoreTender: (token: string, id: string) =>
     request<void>(`/api/ai/tenders/${encodeURIComponent(id)}/score`, { method: "POST", token, body: {} }),
@@ -630,4 +635,23 @@ export const api = {
 
   sendWhatsAppTest: (token: string) =>
     request<{ ok: boolean }>("/api/ai/messenger/whatsapp/test", { method: "POST", token, body: {} }),
+
+  searchTenders: (token: string, text: string | null, days: number) =>
+    request<{ total: number; items: TenderSearchHit[] }>("/api/ai/tenders/search", { method: "POST", token, body: { text, days }, timeoutMs: 30_000 }),
+
+  importTenders: (token: string, numbers: string[]) =>
+    request<{ created: number; ids: string[] }>("/api/ai/tenders/import", { method: "POST", token, body: { numbers }, timeoutMs: 30_000 }),
+
+  devProjects: (token: string) => request<{ config: DevConfig; items: DevProject[] }>("/api/ai/devteam", { token }),
+
+  devProject: (token: string, workflowId: string) => request<DevDetail>(`/api/ai/devteam/${encodeURIComponent(workflowId)}`, { token }),
+
+  devAction: (token: string, workflowId: string, action: "start" | "setup" | "refresh") =>
+    request<unknown>(`/api/ai/devteam/${encodeURIComponent(workflowId)}/${action}`, { method: "POST", token, body: {}, timeoutMs: 30_000 }),
+
+  devComment: (token: string, workflowId: string, text: string) =>
+    request<{ ok: boolean }>(`/api/ai/devteam/${encodeURIComponent(workflowId)}/comment`, { method: "POST", token, body: { text } }),
+
+  devMerge: (token: string, workflowId: string) =>
+    request<{ ok: boolean }>(`/api/ai/devteam/${encodeURIComponent(workflowId)}/merge`, { method: "POST", token, body: { confirm: true }, timeoutMs: 30_000 }),
 };
