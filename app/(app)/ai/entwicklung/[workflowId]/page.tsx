@@ -230,6 +230,9 @@ export default async function DevProjectPage({ params }: { params: Promise<{ wor
             <Link href={`/ai/vorgaenge/${vorgang.id}`} className="text-[11.5px] font-semibold text-muted hover:text-ink">
               Zum Vorgang →
             </Link>
+            <Link href={`/ai/projekte/${vorgang.id}`} className="text-[11.5px] font-semibold text-muted hover:text-ink">
+              Projektplan und Kunden-Update →
+            </Link>
           </div>
           <div className="card p-4">
             <DevControls workflowId={vorgang.id} project={project ?? null} githubReady={config.github} />

@@ -24,6 +24,7 @@ const PREFERENCE_LABELS: { key: keyof NotificationPreferences; label: string }[]
   { key: "failures", label: "Fehlgeschlagene Agentenläufe" },
   { key: "dailyDigest", label: "Morgendliche Zusammenfassung (ca. 7 Uhr)" },
   { key: "tenders", label: "Neue passende Ausschreibungen (mit Bewerben/Lassen)" },
+  { key: "projects", label: "Projektverzug und Meilensteine von morgen" },
 ];
 
 export function MessengerPanel({ status }: { status: MessengerStatus }) {

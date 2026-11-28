@@ -305,3 +305,14 @@ export const getDevProjectData = cache(async (workflowId: string) => {
   const { token } = await requireAuth();
   return api.devProject(token, workflowId);
 });
+
+export const getProjectsOverviewData = cache(async () => {
+  const { token } = await requireAuth();
+  const [overview, vorgaenge] = await Promise.all([api.projectsOverview(token), api.vorgaenge(token)]);
+  return { ...overview, vorgaenge: vorgaenge.items };
+});
+
+export const getProjectControlData = cache(async (workflowId: string) => {
+  const { token } = await requireAuth();
+  return api.projectControl(token, workflowId);
+});

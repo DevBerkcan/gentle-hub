@@ -59,7 +59,7 @@ export const PLANNED_PERSONAS: Record<string, AgentPersona> = {
 /** Colleagues without an AI agent of their own: they work without AI or come with phase 2. */
 export const TEAM_EXTRAS: { id: string; href?: string; note: string; planned?: boolean }[] = [
   { id: "offer-contract", href: "/ai/vorgaenge", note: "Legt aus der freigegebenen Schätzung Angebot und Vertragsentwurf in GentleSuite an und verschickt das Angebot auf deinen Klick. Ohne KI." },
-  { id: "project-control", note: "Legt Projekt und Meilensteine in GentleSuite an. Kommt später.", planned: true },
+  { id: "project-control", href: "/ai/projekte", note: "Legt Meilensteine je Vorgang an, hakt Vorschau und Go-Live selbst ab und meldet Verzug per Telegram/WhatsApp. Ohne KI, nur im Hub." },
   { id: "billing", href: "/ai/vorgaenge", note: "Verfolgt das Angebot bis zur Unterschrift und erinnert ans Überführen in GentleSuite. Rechnungen legt sie nicht selbst an. Ohne KI." },
   { id: "website-monitor", href: "/ai/monitoring", note: "Prüft alle Websites regelmäßig, ganz ohne KI." },
   { id: "lead-finder", href: "/ai/leads", note: "Sucht Firmen über Google Places, ganz ohne KI." },

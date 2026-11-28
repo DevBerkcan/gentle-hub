@@ -7,6 +7,7 @@ import {
   IconTerminal,
   IconApps,
   IconCheck,
+  IconCalendar,
   IconFolder,
   IconGlobe,
   IconHome,
@@ -166,6 +167,12 @@ export const WORKSPACES: Workspace[] = [
             label: "Vorgänge",
             icon: IconActivity,
             active: ({ pathname }) => pathname.startsWith("/ai/vorgaenge"),
+          },
+          {
+            href: "/ai/projekte",
+            label: "Projektsteuerung",
+            icon: IconCalendar,
+            active: ({ pathname }) => pathname.startsWith("/ai/projekte"),
           },
           {
             href: "/ai/entwicklung",

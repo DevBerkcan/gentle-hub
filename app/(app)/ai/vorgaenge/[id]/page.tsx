@@ -45,6 +45,16 @@ export default async function VorgangPage({ params }: { params: Promise<{ id: st
         eyebrow={vorgang.customerName ?? "Vorgang"}
         title={vorgang.title ?? "Anfrage"}
         description={`Eingegangen ${formatDateTime(vorgang.createdAt)}.`}
+        action={
+          <span className="flex flex-wrap gap-2">
+            <Link href={`/ai/projekte/${vorgang.id}`} className="btn btn-secondary">
+              Projektplan
+            </Link>
+            <Link href={`/ai/entwicklung/${vorgang.id}`} className="btn btn-secondary">
+              Entwicklerteam
+            </Link>
+          </span>
+        }
       />
 
       <div className="card p-4">

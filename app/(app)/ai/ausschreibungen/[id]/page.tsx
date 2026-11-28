@@ -11,6 +11,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { CopyButton } from "@/components/ui/copy-button";
 import { RequirementList } from "@/components/ai/requirements-view";
 import { TenderActions } from "@/components/ai/tenders/tender-actions";
+import { TenderProposalPanel } from "@/components/ai/tenders/tender-proposal";
 import { IconChevronLeft, IconExternal } from "@/components/ui/icons";
 import { agentName, agentGenitive } from "@/lib/agent-personas";
 
@@ -26,7 +27,8 @@ export default async function TenderPage({ params }: { params: Promise<{ id: str
     throw error;
   }
 
-  const { tender, analysis, description } = detail;
+  const { tender, analysis, description, proposal } = detail;
+  const bidding = ["bid", "submitted", "won", "lost"].includes(tender.status);
   const status = TENDER_STATUS[tender.status];
   const letter = analysis?.draft?.coverLetter;
 
@@ -70,7 +72,9 @@ export default async function TenderPage({ params }: { params: Promise<{ id: str
             </div>
           </section>
 
-          {letter && (
+          {(bidding || proposal?.status) && <TenderProposalPanel tenderId={tender.id} proposal={proposal} canStart={bidding} />}
+
+          {letter && proposal?.status !== "ready" && (
             <section className="card flex flex-col gap-3 p-4" aria-labelledby="draft-heading">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 id="draft-heading" className="text-[13px] font-semibold text-ink">

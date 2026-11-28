@@ -522,6 +522,7 @@ export type NotificationPreferences = {
   failures: boolean;
   dailyDigest: boolean;
   tenders?: boolean;
+  projects?: boolean;
 };
 
 export type MessengerLink = {
@@ -1300,7 +1301,80 @@ export type TenderAnalysis = {
   draft?: { subject?: string; coverLetter?: string; approach?: string[] };
 };
 
-export type TenderDetail = { tender: Tender; description?: string | null; analysis?: TenderAnalysis | null };
+export type TenderProposalContent = {
+  coverLetter?: string;
+  solution?: string;
+  workPackages?: { title?: string; description?: string; role?: string; hours?: number }[];
+  timeline?: { phase?: string; weeks?: number }[];
+  evidence?: { item?: string; status?: "available" | "missing" | "check"; note?: string }[];
+  bidderQuestions?: string[];
+  assumptions?: string[];
+  priceSheet?: {
+    rows: { title: string; role: string; roleLabel: string; hours: number; rateEur: number; totalEur: number }[];
+    hours: number;
+    netEur: number;
+    vatEur: number;
+    grossEur: number;
+  };
+};
+
+export type TenderProposal = {
+  status?: "working" | "ready" | "failed" | null;
+  error?: string | null;
+  at?: string | null;
+  content?: TenderProposalContent | null;
+};
+
+export type TenderDetail = { tender: Tender; description?: string | null; analysis?: TenderAnalysis | null; proposal?: TenderProposal | null };
+
+export type MilestoneStatus = "open" | "done" | "skipped";
+
+export type Milestone = {
+  id: string;
+  kind: "kickoff" | "design" | "preview" | "acceptance" | "golive" | "custom";
+  title: string;
+  dueDate?: string | null;
+  status: MilestoneStatus;
+  overdue: boolean;
+  doneAt?: string | null;
+  doneBy?: string | null;
+};
+
+export type CustomerUpdate = {
+  id: string;
+  channel: "email" | "whatsapp";
+  recipient: string;
+  recipientName?: string | null;
+  body?: string | null;
+  status: "drafting" | "pending" | "sent" | "rejected" | "failed";
+  replyDraftId?: string | null;
+  error?: string | null;
+  createdBy?: string | null;
+  createdAt: string;
+  sentAt?: string | null;
+};
+
+export type ProjectControlDetail = {
+  vorgang: { id: string; title?: string | null; customerName?: string | null; stage: string };
+  milestones: Milestone[];
+  updates: CustomerUpdate[];
+  dev?: { status: DevStatus; previewUrl?: string | null } | null;
+  contact: { name?: string | null; email?: string | null; phone?: string | null };
+  whatsApp: { ready: boolean; template: string };
+};
+
+export type ProjectOverview = {
+  workflowId: string;
+  title?: string | null;
+  customerName?: string | null;
+  total: number;
+  done: number;
+  overdue: number;
+  nextTitle?: string | null;
+  nextDue?: string | null;
+  endDate?: string | null;
+  devStatus?: DevStatus | null;
+};
 
 export type TenderSettings = {
   enabled: boolean;

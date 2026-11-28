@@ -91,6 +91,9 @@ import type {
   DevConfig,
   DevDetail,
   DevProject,
+  ProjectControlDetail,
+  ProjectOverview,
+  Milestone,
 } from "@/lib/types";
 
 export class ApiError extends Error {
@@ -654,4 +657,32 @@ export const api = {
 
   devMerge: (token: string, workflowId: string) =>
     request<{ ok: boolean }>(`/api/ai/devteam/${encodeURIComponent(workflowId)}/merge`, { method: "POST", token, body: { confirm: true }, timeoutMs: 30_000 }),
+
+  tenderProposal: (token: string, id: string) =>
+    request<unknown>(`/api/ai/tenders/${encodeURIComponent(id)}/proposal`, { method: "POST", token, body: {} }),
+
+  projectsOverview: (token: string) => request<{ items: ProjectOverview[] }>("/api/ai/projects", { token }),
+
+  projectControl: (token: string, workflowId: string) => request<ProjectControlDetail>(`/api/ai/projects/${encodeURIComponent(workflowId)}`, { token }),
+
+  createProjectPlan: (token: string, workflowId: string, startDate: string | null) =>
+    request<unknown>(`/api/ai/projects/${encodeURIComponent(workflowId)}/plan`, { method: "POST", token, body: { startDate } }),
+
+  addMilestone: (token: string, workflowId: string, title: string, dueDate: string | null) =>
+    request<Milestone>(`/api/ai/projects/${encodeURIComponent(workflowId)}/milestones`, { method: "POST", token, body: { title, dueDate } }),
+
+  updateMilestone: (token: string, workflowId: string, id: string, input: { title?: string; dueDate?: string | null; status?: string }) =>
+    request<Milestone>(`/api/ai/projects/${encodeURIComponent(workflowId)}/milestones/${encodeURIComponent(id)}`, { method: "PUT", token, body: input }),
+
+  draftCustomerUpdate: (token: string, workflowId: string, input: { channel: string; recipient: string; recipientName: string | null }) =>
+    request<{ id: string }>(`/api/ai/projects/${encodeURIComponent(workflowId)}/updates`, { method: "POST", token, body: input }),
+
+  editCustomerUpdate: (token: string, workflowId: string, id: string, body: string) =>
+    request<unknown>(`/api/ai/projects/${encodeURIComponent(workflowId)}/updates/${encodeURIComponent(id)}`, { method: "PUT", token, body: { body } }),
+
+  sendCustomerUpdate: (token: string, workflowId: string, id: string) =>
+    request<unknown>(`/api/ai/projects/${encodeURIComponent(workflowId)}/updates/${encodeURIComponent(id)}/send`, { method: "POST", token, body: { confirm: true }, timeoutMs: 30_000 }),
+
+  rejectCustomerUpdate: (token: string, workflowId: string, id: string) =>
+    request<unknown>(`/api/ai/projects/${encodeURIComponent(workflowId)}/updates/${encodeURIComponent(id)}/reject`, { method: "POST", token, body: {} }),
 };

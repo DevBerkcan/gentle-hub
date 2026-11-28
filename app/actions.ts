@@ -1225,3 +1225,54 @@ export async function devMergeAction(workflowId: string): Promise<ActionResult> 
     return toFailure(error);
   }
 }
+
+export async function tenderProposalAction(id: string) {
+  return tenderAction(async (token) => {
+    await api.tenderProposal(token, id);
+    return {};
+  }, [`/ai/ausschreibungen/${id}`]);
+}
+
+type ProjectRun = (token: string) => Promise<unknown>;
+
+async function projectAction(workflowId: string, run: ProjectRun): Promise<ActionResult> {
+  const token = await getSessionToken();
+  if (!token) return noSession();
+
+  try {
+    await run(token);
+    revalidatePath(`/ai/projekte/${workflowId}`);
+    revalidatePath("/ai/projekte");
+    return { ok: true };
+  } catch (error) {
+    return toFailure(error);
+  }
+}
+
+export async function createProjectPlanAction(workflowId: string, startDate: string | null) {
+  return projectAction(workflowId, (token) => api.createProjectPlan(token, workflowId, startDate));
+}
+
+export async function addMilestoneAction(workflowId: string, title: string, dueDate: string | null) {
+  return projectAction(workflowId, (token) => api.addMilestone(token, workflowId, title, dueDate));
+}
+
+export async function updateMilestoneAction(workflowId: string, id: string, input: { title?: string; dueDate?: string | null; status?: string }) {
+  return projectAction(workflowId, (token) => api.updateMilestone(token, workflowId, id, input));
+}
+
+export async function draftCustomerUpdateAction(workflowId: string, input: { channel: string; recipient: string; recipientName: string | null }) {
+  return projectAction(workflowId, (token) => api.draftCustomerUpdate(token, workflowId, input));
+}
+
+export async function editCustomerUpdateAction(workflowId: string, id: string, body: string) {
+  return projectAction(workflowId, (token) => api.editCustomerUpdate(token, workflowId, id, body));
+}
+
+export async function sendCustomerUpdateAction(workflowId: string, id: string) {
+  return projectAction(workflowId, (token) => api.sendCustomerUpdate(token, workflowId, id));
+}
+
+export async function rejectCustomerUpdateAction(workflowId: string, id: string) {
+  return projectAction(workflowId, (token) => api.rejectCustomerUpdate(token, workflowId, id));
+}

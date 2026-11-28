@@ -182,6 +182,15 @@ const PERSONAS: Record<string, Persona> = {
     ),
     accessory: "glasses",
   },
+  "project-control": {
+    palette: { light: "#99f6e4", base: "#0d9488", dark: "#134e4a", eye: "#f0fdfa" },
+    glyph: (
+      <g {...stroke}>
+        <rect x="53" y="82" width="14" height="12" rx="2" />
+        <path d="M53 86h14M57 80v4M63 80v4" />
+      </g>
+    ),
+  },
   "tender-scout": {
     palette: { light: "#ddd6fe", base: "#7c3aed", dark: "#3b0764", eye: "#f5f3ff" },
     glyph: (
