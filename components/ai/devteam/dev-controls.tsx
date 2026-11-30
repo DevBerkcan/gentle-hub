@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { devAction, devCommentAction, devMergeAction } from "@/app/actions";
+import { devAction, devCommentAction, devMergeAction, devRunsAction, devStopAction } from "@/app/actions";
 import type { DevProject } from "@/lib/types";
 
 /** Starts the team for a Vorgang (used on the list and detail page). */
@@ -114,6 +114,8 @@ export function DevControls({ workflowId, project, githubReady }: { workflowId: 
         {status === "failed" && <DevStartButton workflowId={workflowId} label="Neu planen" />}
       </div>
 
+      {(status === "building" || status === "review" || status === "live") && project.repoFullName && <ClaudeRuns workflowId={workflowId} />}
+
       {(status === "building" || status === "review") && project.issueNumber && (
         <form onSubmit={send} className="flex flex-col gap-2">
           <label className="flex flex-col gap-1 text-[11.5px]">
@@ -156,6 +158,86 @@ export function DevControls({ workflowId, project, githubReady }: { workflowId: 
 
       {message && <p className="text-[11.5px] text-emerald-700">{message}</p>}
       {error && <p className="text-[11.5px] text-rose-600">{error}</p>}
+    </div>
+  );
+}
+
+type Run = { id: number; status: string; startedAt?: string | null; url: string };
+
+/** Shows whether Claude Code is working (and costing money) right now; one click stops it. */
+function ClaudeRuns({ workflowId }: { workflowId: string }) {
+  const [runs, setRuns] = useState<Run[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState(false);
+  const [pending, startTransition] = useTransition();
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    let alive = true;
+    async function load() {
+      const result = await devRunsAction(workflowId);
+      if (!alive) return;
+      if (result.ok) {
+        setRuns(result.items);
+        setError(null);
+      } else setError(result.error);
+      setNow(Date.now());
+    }
+    load();
+    const timer = setInterval(load, 15_000);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, [workflowId]);
+
+  function stop() {
+    setMessage(null);
+    startTransition(async () => {
+      const result = await devStopAction(workflowId);
+      setConfirm(false);
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      setRuns([]);
+      setMessage(result.stopped > 0 ? "Gestoppt. Claude Code beendet sich in wenigen Sekunden, danach fallen keine Kosten mehr an." : "Es lief gerade nichts.");
+    });
+  }
+
+  if (error) return <p className="text-[11px] text-rose-600">{error}</p>;
+  if (!runs || runs.length === 0) return message ? <p className="text-[11.5px] text-emerald-700">{message}</p> : null;
+
+  const started = runs.map((r) => (r.startedAt ? new Date(r.startedAt).getTime() : now)).reduce((a, b) => Math.min(a, b), now);
+  const minutes = Math.max(0, Math.round((now - started) / 60_000));
+
+  return (
+    <div className="flex flex-col gap-2 rounded-[8px] border border-violet-200 bg-violet-50/60 p-3">
+      <p className="flex items-center gap-2 text-[12px] font-semibold text-violet-900">
+        <span className="h-2 w-2 animate-pulse rounded-full bg-violet-600" />
+        Claude Code arbeitet{minutes > 0 ? ` seit ${minutes} Min.` : ""}
+        <a href={runs[0].url} target="_blank" rel="noreferrer" className="ml-auto text-[11px] font-normal underline">
+          Lauf ansehen
+        </a>
+      </p>
+      <p className="text-[11px] text-violet-900/80">Solange der Lauf aktiv ist, entstehen Kosten bei Anthropic (Limit: 30 Minuten pro Lauf).</p>
+      {confirm ? (
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="btn btn-danger" disabled={pending} onClick={stop}>
+            Ja, jetzt stoppen
+          </button>
+          <button type="button" className="btn btn-ghost" disabled={pending} onClick={() => setConfirm(false)}>
+            Weiterlaufen lassen
+          </button>
+        </div>
+      ) : (
+        <div>
+          <button type="button" className="btn btn-secondary" onClick={() => setConfirm(true)}>
+            Claude Code stoppen
+          </button>
+        </div>
+      )}
     </div>
   );
 }

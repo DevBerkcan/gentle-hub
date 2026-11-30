@@ -655,6 +655,12 @@ export const api = {
   devComment: (token: string, workflowId: string, text: string) =>
     request<{ ok: boolean }>(`/api/ai/devteam/${encodeURIComponent(workflowId)}/comment`, { method: "POST", token, body: { text } }),
 
+  devRuns: (token: string, workflowId: string) =>
+    request<{ items: { id: number; status: string; startedAt?: string | null; url: string }[] }>(`/api/ai/devteam/${encodeURIComponent(workflowId)}/runs`, { token }),
+
+  devStop: (token: string, workflowId: string) =>
+    request<{ stopped: number }>(`/api/ai/devteam/${encodeURIComponent(workflowId)}/stop`, { method: "POST", token, body: {}, timeoutMs: 30_000 }),
+
   devMerge: (token: string, workflowId: string) =>
     request<{ ok: boolean }>(`/api/ai/devteam/${encodeURIComponent(workflowId)}/merge`, { method: "POST", token, body: { confirm: true }, timeoutMs: 30_000 }),
 

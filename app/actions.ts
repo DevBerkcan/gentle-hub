@@ -1276,3 +1276,11 @@ export async function sendCustomerUpdateAction(workflowId: string, id: string) {
 export async function rejectCustomerUpdateAction(workflowId: string, id: string) {
   return projectAction(workflowId, (token) => api.rejectCustomerUpdate(token, workflowId, id));
 }
+
+export async function devRunsAction(workflowId: string) {
+  return tenderAction(async (token) => api.devRuns(token, workflowId), []);
+}
+
+export async function devStopAction(workflowId: string) {
+  return tenderAction(async (token) => api.devStop(token, workflowId), [`/ai/entwicklung/${workflowId}`]);
+}
