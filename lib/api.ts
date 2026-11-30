@@ -661,6 +661,12 @@ export const api = {
   devStop: (token: string, workflowId: string) =>
     request<{ stopped: number }>(`/api/ai/devteam/${encodeURIComponent(workflowId)}/stop`, { method: "POST", token, body: {}, timeoutMs: 30_000 }),
 
+  devStart: (token: string, workflowId: string, kind: "website" | "software") =>
+    request<unknown>(`/api/ai/devteam/${encodeURIComponent(workflowId)}/start`, { method: "POST", token, body: { kind } }),
+
+  devBranding: (token: string, workflowId: string, action: "approve" | "redo") =>
+    request<unknown>(`/api/ai/devteam/${encodeURIComponent(workflowId)}/branding/${action}`, { method: "POST", token, body: {} }),
+
   devMerge: (token: string, workflowId: string) =>
     request<{ ok: boolean }>(`/api/ai/devteam/${encodeURIComponent(workflowId)}/merge`, { method: "POST", token, body: { confirm: true }, timeoutMs: 30_000 }),
 

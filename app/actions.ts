@@ -1284,3 +1284,17 @@ export async function devRunsAction(workflowId: string) {
 export async function devStopAction(workflowId: string) {
   return tenderAction(async (token) => api.devStop(token, workflowId), [`/ai/entwicklung/${workflowId}`]);
 }
+
+export async function devStartAction(workflowId: string, kind: "website" | "software") {
+  return tenderAction(async (token) => {
+    await api.devStart(token, workflowId, kind);
+    return {};
+  }, ["/ai/entwicklung", `/ai/entwicklung/${workflowId}`]);
+}
+
+export async function devBrandingAction(workflowId: string, action: "approve" | "redo") {
+  return tenderAction(async (token) => {
+    await api.devBranding(token, workflowId, action);
+    return {};
+  }, [`/ai/entwicklung/${workflowId}`]);
+}

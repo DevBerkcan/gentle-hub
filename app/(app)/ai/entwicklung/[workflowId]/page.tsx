@@ -11,6 +11,7 @@ import { CopyButton } from "@/components/ui/copy-button";
 import { AgentAvatar } from "@/components/ai/agent-avatar";
 import { DevControls } from "@/components/ai/devteam/dev-controls";
 import { DevSetupGuide } from "@/components/ai/devteam/dev-setup-guide";
+import { BrandingReview } from "@/components/ai/devteam/branding-review";
 import { IconChevronLeft, IconExternal } from "@/components/ui/icons";
 import { agentName } from "@/lib/agent-personas";
 
@@ -30,9 +31,10 @@ export default async function DevProjectPage({ params }: { params: Promise<{ wor
     throw error;
   }
 
-  const { config, vorgang, briefs, project, plan } = detail;
+  const { config, vorgang, briefs, project, plan, site } = detail;
+  const website = project?.kind === "website";
   const status = project?.status;
-  const order = ["planning", "planned", "building", "review", "live"];
+  const order = ["branding", "brand_review", "planning", "planned", "building", "review", "live"];
   const reached = (s: string) => status != null && status !== "failed" && order.indexOf(status) >= order.indexOf(s);
   const brief = (kind: string) => briefs.find((b) => b.kind === kind);
   const briefState = (kind: string): Step["state"] => {
@@ -44,6 +46,12 @@ export default async function DevProjectPage({ params }: { params: Promise<{ wor
 
   const steps: Step[] = [
     { key: "req", agentId: "project-notes", label: "Anforderungen", state: project ? "done" : "open" },
+    ...(website
+      ? ([
+          { key: "brand", agentId: "site-builder", label: "Branding + Texte", state: status === "branding" ? "active" : reached("brand_review") ? "done" : "open" },
+          { key: "approve", label: "Deine Freigabe", state: project?.brandingApprovedAt ? "done" : status === "brand_review" ? "active" : "open" },
+        ] as Step[])
+      : []),
     ...["frontend", "backend", "deployment"].map((kind) => ({ key: kind, agentId: BRIEF_AGENT[kind], label: kind === "frontend" ? "Frontend" : kind === "backend" ? "Backend" : "Deployment", state: briefState(kind) })),
     { key: "lead", agentId: "tech-lead", label: "Bauauftrag", state: plan ? "done" : status === "planning" ? "active" : status === "failed" ? "failed" : "open" },
     { key: "repo", label: "Repo + Vercel", state: project?.repoFullName ? "done" : "open" },
@@ -107,6 +115,16 @@ export default async function DevProjectPage({ params }: { params: Promise<{ wor
               {agentName(BRIEF_AGENT[b.kind] ?? b.kind)}: {b.lastError}
             </p>
           ))}
+
+          {website && status === "branding" && (
+            <p className="card p-4 text-[12px] text-muted">
+              {agentName("site-builder")} prüft die Marke, entwirft das Branding und schreibt alle Texte der Website. Danach kommt es hier zur Freigabe zu dir.
+            </p>
+          )}
+
+          {website && site?.content && (status === "brand_review" || project?.brandingApprovedAt) && (
+            <BrandingReview workflowId={vorgang.id} content={site.content} waiting={status === "brand_review"} />
+          )}
 
           {plan ? (
             <section className="flex flex-col gap-4" aria-labelledby="plan-heading">
@@ -201,7 +219,9 @@ export default async function DevProjectPage({ params }: { params: Promise<{ wor
             <p className="card p-4 text-[12px] text-muted">
               {status === "planning"
                 ? `Das Team plant gerade. ${agentName("tech-lead")} wartet auf die Pläne von ${agentName("frontend-plan")}, ${agentName("backend-plan")} und ${agentName("deployment")}. Das dauert ein paar Minuten.`
-                : "Noch kein Bauauftrag. Starte das Team rechts."}
+                : website && !project?.brandingApprovedAt
+                  ? "Der Bauauftrag entsteht nach deiner Freigabe des Brandings."
+                  : "Noch kein Bauauftrag. Starte das Team rechts."}
             </p>
           )}
         </div>

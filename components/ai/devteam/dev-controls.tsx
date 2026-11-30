@@ -2,32 +2,45 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { devAction, devCommentAction, devMergeAction, devRunsAction, devStopAction } from "@/app/actions";
+import { devAction, devCommentAction, devMergeAction, devRunsAction, devStartAction, devStopAction } from "@/app/actions";
 import type { DevProject } from "@/lib/types";
 
-/** Starts the team for a Vorgang (used on the list and detail page). */
+/** Starts the team for a Vorgang: first the type of project (for now only websites). */
 export function DevStartButton({ workflowId, label = "Entwicklerteam starten" }: { workflowId: string; label?: string }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [choosing, setChoosing] = useState(false);
+
+  function start() {
+    startTransition(async () => {
+      setError(null);
+      const result = await devStartAction(workflowId, "website");
+      if (!result.ok) setError(result.error);
+      else router.push(`/ai/entwicklung/${workflowId}`);
+    });
+  }
 
   return (
     <span className="inline-flex flex-col gap-1">
-      <button
-        type="button"
-        className="btn btn-primary"
-        disabled={pending}
-        onClick={() =>
-          startTransition(async () => {
-            setError(null);
-            const result = await devAction(workflowId, "start");
-            if (!result.ok) setError(result.error);
-            else router.push(`/ai/entwicklung/${workflowId}`);
-          })
-        }
-      >
-        {pending ? "Startet…" : label}
-      </button>
+      {choosing ? (
+        <span className="flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-semibold text-muted">Art des Projekts:</span>
+          <button type="button" className="btn btn-primary" disabled={pending} onClick={start}>
+            {pending ? "Startet…" : "Website"}
+          </button>
+          <button type="button" className="btn btn-secondary" disabled title="Kommt später: aktuell baut das Team nur Websites">
+            Software (bald)
+          </button>
+          <button type="button" className="btn btn-ghost" disabled={pending} onClick={() => setChoosing(false)}>
+            Abbrechen
+          </button>
+        </span>
+      ) : (
+        <button type="button" className="btn btn-primary" onClick={() => setChoosing(true)}>
+          {label}
+        </button>
+      )}
       {error && <span className="text-[11px] text-rose-600">{error}</span>}
     </span>
   );
@@ -42,11 +55,11 @@ export function DevControls({ workflowId, project, githubReady }: { workflowId: 
   const [comment, setComment] = useState("");
   const [confirm, setConfirm] = useState(false);
   const status = project?.status;
-  const busy = status === "planning" || status === "building" || (status === "review" && project?.checksStatus === "pending");
+  const busy = status === "branding" || status === "planning" || status === "building" || (status === "review" && project?.checksStatus === "pending");
 
   useEffect(() => {
     if (!busy) return;
-    const timer = setInterval(() => router.refresh(), status === "planning" ? 8_000 : 30_000);
+    const timer = setInterval(() => router.refresh(), status === "planning" || status === "branding" ? 8_000 : 30_000);
     return () => clearInterval(timer);
   }, [busy, status, router]);
 

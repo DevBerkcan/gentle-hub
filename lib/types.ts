@@ -1406,7 +1406,9 @@ export type TenderSearchHit = {
   imported: boolean;
 };
 
-export type DevStatus = "planning" | "planned" | "building" | "review" | "live" | "failed";
+export type DevStatus = "branding" | "brand_review" | "planning" | "planned" | "building" | "review" | "live" | "failed";
+
+export type DevKind = "website" | "software";
 
 export type DevProject = {
   workflowId: string;
@@ -1424,6 +1426,9 @@ export type DevProject = {
   previewUrl?: string | null;
   vercelProjectId?: string | null;
   lastError?: string | null;
+  kind?: DevKind | null;
+  brandingApprovedAt?: string | null;
+  brandingApprovedBy?: string | null;
   mergedAt?: string | null;
   createdAt: string;
   updatedAt: string;
@@ -1451,6 +1456,7 @@ export type DevDetail = {
   briefs: { kind: string; status: string; lastError?: string | null }[];
   project?: DevProject | null;
   plan?: DevPlan | null;
+  site?: { status: string; lastError?: string | null; content?: import("@/lib/site").SiteContent | null; previewToken?: string | null } | null;
 };
 
 export type TenderManualInput = { title: string; url?: string | null; buyer?: string | null; deadline?: string | null; valueEur?: number | null; text: string };
