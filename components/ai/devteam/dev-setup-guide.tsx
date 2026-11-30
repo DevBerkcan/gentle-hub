@@ -9,19 +9,19 @@ export function DevSetupGuide({ config, open }: { config: DevConfig; open: boole
       title: "GitHub-Token und Organisation",
       text: (
         <>
-          Fine-grained Token der GitHub-Organisation mit Zugriff auf alle Repos (Administration, Contents, Issues, Pull requests, Workflows: Lesen und Schreiben; Checks, Deployments: Lesen).
+          Kostenlose GitHub-Organisation anlegen. Darin einen Fine-grained Token mit Zugriff auf alle Repos (Administration, Contents, Issues, Pull requests, Secrets, Workflows: Lesen und Schreiben; Checks, Commit statuses, Deployments: Lesen).
           In <code>deploy-secrets\appsettings.secrets.local.json</code> als <code>GitHub:Token</code> und <code>GitHub:Owner</code> eintragen, dann deployen.
           {config.owner && <> Aktuell: <strong>{config.owner}</strong>.</>}
         </>
       ),
     },
     {
-      done: null,
+      done: config.claude ?? false,
       title: "Claude Code in GitHub",
       text: (
         <>
-          Die Claude GitHub App für die Organisation installieren (github.com/apps/claude) und <code>ANTHROPIC_API_KEY</code> als Organisations-Secret für Actions hinterlegen.
-          Den Schlüssel trägst du selbst bei GitHub ein, nicht hier.
+          Die Claude GitHub App für die Organisation installieren (github.com/apps/claude, alle Repos). Den Anthropic-API-Schlüssel als <code>DevTeam:AnthropicApiKey</code> in{" "}
+          <code>deploy-secrets\appsettings.secrets.local.json</code> eintragen: der Hub legt ihn verschlüsselt als Secret in jedes neue Kunden-Repo (GitHub Free reicht dafür).
         </>
       ),
     },
@@ -30,7 +30,7 @@ export function DevSetupGuide({ config, open }: { config: DevConfig; open: boole
       title: "Vercel",
       text: (
         <>
-          Vercel-Token (Team-Scope) als <code>Vercel:Token</code> und die Team-ID als <code>Vercel:TeamId</code> eintragen. Der Vercel GitHub App Zugriff auf alle Repos der Organisation geben, damit jeder Pull Request eine Vorschau bekommt.
+          Vercel Pro (für Kundenprojekte und private Repos einer Organisation nötig). Vercel-Token (Team-Scope) als <code>Vercel:Token</code> und die Team-ID als <code>Vercel:TeamId</code> eintragen. Der Vercel GitHub App Zugriff auf alle Repos der Organisation geben, damit jeder Pull Request eine Vorschau bekommt.
         </>
       ),
     },
@@ -39,7 +39,7 @@ export function DevSetupGuide({ config, open }: { config: DevConfig; open: boole
   return (
     <details className="card p-4" open={open}>
       <summary className="cursor-pointer list-none text-[12.5px] font-semibold text-ink">
-        Einrichtung {config.github && config.vercel ? "(fertig)" : "(einmalig)"}
+        Einrichtung {config.github && config.vercel && config.claude ? "(fertig)" : "(einmalig)"}
       </summary>
       <ol className="mt-3 flex flex-col gap-3">
         {steps.map((step, index) => (

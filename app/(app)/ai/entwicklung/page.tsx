@@ -46,7 +46,7 @@ export default async function DevTeamPage() {
         <span className="text-[11px] text-subtle">→ Claude Code → Vercel</span>
       </div>
 
-      <DevSetupGuide config={config} open={!config.github || !config.vercel} />
+      <DevSetupGuide config={config} open={!config.github || !config.vercel || !config.claude} />
 
       <details className="card p-4" open={items.length === 0}>
         <summary className="cursor-pointer list-none text-[13px] font-semibold text-ink">

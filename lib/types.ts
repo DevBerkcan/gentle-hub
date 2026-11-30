@@ -1429,7 +1429,7 @@ export type DevProject = {
   updatedAt: string;
 };
 
-export type DevConfig = { github: boolean; owner?: string | null; vercel: boolean };
+export type DevConfig = { github: boolean; owner?: string | null; vercel: boolean; claude?: boolean };
 
 export type DevPlan = {
   repoName?: string;
