@@ -1427,6 +1427,7 @@ export type DevProject = {
   vercelProjectId?: string | null;
   lastError?: string | null;
   kind?: DevKind | null;
+  shareUrl?: string | null;
   brandingApprovedAt?: string | null;
   brandingApprovedBy?: string | null;
   mergedAt?: string | null;

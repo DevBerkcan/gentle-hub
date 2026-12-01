@@ -247,6 +247,18 @@ export default async function DevProjectPage({ params }: { params: Promise<{ wor
               </p>
             ))}
             {checks && <p className={cn("font-semibold", checks.className)}>{checks.label}</p>}
+            {project?.shareUrl && (
+              <div className="mt-1 flex flex-col gap-1 rounded-[8px] border border-line p-2">
+                <p className="text-[11px] font-semibold text-ink">Link für den Kunden</p>
+                <p className="text-[10.5px] text-muted">Öffnet die Vorschau ohne Vercel-Login. Nicht öffentlich teilen; in Vercel widerrufbar.</p>
+                <div className="flex gap-2">
+                  <CopyButton value={project.shareUrl} label="Link kopieren" showLabel />
+                  <a href={project.shareUrl} target="_blank" rel="noreferrer" className="btn btn-ghost h-7 px-2 text-[11px]">
+                    Öffnen
+                  </a>
+                </div>
+              </div>
+            )}
             <Link href={`/ai/vorgaenge/${vorgang.id}`} className="text-[11.5px] font-semibold text-muted hover:text-ink">
               Zum Vorgang →
             </Link>
