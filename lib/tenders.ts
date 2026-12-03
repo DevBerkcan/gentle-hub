@@ -13,7 +13,7 @@ export const TENDER_STATUS: Record<TenderStatus, { label: string; className: str
   skipped: { label: "Gelassen", className: "bg-slate-100 text-slate-500" },
 };
 
-export const TENDER_SOURCE: Record<string, string> = { ted: "TED (EU)", mail: "Portal-Alarm", manual: "Von Hand" };
+export const TENDER_SOURCE: Record<string, string> = { ted: "TED (EU)", bund: "Bekanntmachungsservice (DE)", mail: "Portal-Alarm", manual: "Von Hand" };
 
 export const TENDER_VIEWS = [
   { key: "recommended", label: "Empfohlen" },

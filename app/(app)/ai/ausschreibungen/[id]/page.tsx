@@ -74,6 +74,21 @@ export default async function TenderPage({ params }: { params: Promise<{ id: str
 
           {(bidding || proposal?.status) && <TenderProposalPanel tenderId={tender.id} proposal={proposal} canStart={bidding} />}
 
+          {analysis?.pitch && (
+            <section className="card flex flex-col gap-3 p-4" aria-labelledby="pitch-heading">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 id="pitch-heading" className="text-[13px] font-semibold text-ink">
+                    Kurzbewerbung
+                  </h2>
+                  <p className="text-[11px] text-muted">Zum Einfügen in das Nachrichtenfeld des Portals oder eine Projektbörse.</p>
+                </div>
+                <CopyButton value={analysis.pitch} label="Kurzbewerbung kopieren" showLabel />
+              </div>
+              <p className="whitespace-pre-line rounded-lg border border-line bg-surface-2/40 p-3 text-[12px] leading-relaxed text-ink">{analysis.pitch}</p>
+            </section>
+          )}
+
           {letter && proposal?.status !== "ready" && (
             <section className="card flex flex-col gap-3 p-4" aria-labelledby="draft-heading">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -136,7 +151,7 @@ export default async function TenderPage({ params }: { params: Promise<{ id: str
             </dl>
             {tender.url && (
               <a href={tender.url} target="_blank" rel="noreferrer" className="mt-1 inline-flex w-fit items-center gap-1 font-semibold text-accent hover:underline">
-                Zur Ausschreibung <IconExternal className="h-3 w-3" />
+                Zum Vergabeportal: hier bewerben <IconExternal className="h-3 w-3" />
               </a>
             )}
           </section>

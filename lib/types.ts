@@ -1299,6 +1299,7 @@ export type TenderAnalysis = {
   requirements?: string[];
   questions?: string[];
   draft?: { subject?: string; coverLetter?: string; approach?: string[] };
+  pitch?: string;
 };
 
 export type TenderProposalContent = {

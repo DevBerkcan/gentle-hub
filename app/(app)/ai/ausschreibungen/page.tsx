@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { AgentAvatar } from "@/components/ai/agent-avatar";
 import { TenderToolbar } from "@/components/ai/tenders/tender-toolbar";
 import { TenderSettingsForm } from "@/components/ai/tenders/tender-settings-form";
+import { TenderPlatforms } from "@/components/ai/tenders/tender-platforms";
 import { IconChevronRight, IconSearch } from "@/components/ui/icons";
 import { agentName } from "@/lib/agent-personas";
 
@@ -33,7 +34,7 @@ export default async function TendersPage({ searchParams }: Params) {
           <PageHeader
             eyebrow="Vertrieb"
             title="Ausschreibungen"
-            description={`${agentName("tender-scout")} sucht öffentliche Ausschreibungen (TED), liest die Suchalarme der Portale aus dem Ausschreibungs-Postfach und bewertet jede Ausschreibung für Gentle Group: Passung, Empfehlung, geforderte Nachweise und ein Anschreiben als Entwurf. Einreichen tust du. Dein Ergebnis mit Grund macht ihre Empfehlungen besser.`}
+            description={`${agentName("tender-scout")} sucht öffentliche Ausschreibungen bei TED (EU) und im Bekanntmachungsservice (alle deutschen Vergaben, auch unter der EU-Schwelle), liest die Suchalarme der Portale aus dem Ausschreibungs-Postfach und bewertet jede Ausschreibung für Gentle Group: Passung, Empfehlung, geforderte Nachweise und ein Anschreiben als Entwurf. Einreichen tust du. Dein Ergebnis mit Grund macht ihre Empfehlungen besser.`}
           />
         </div>
       </div>
@@ -76,7 +77,7 @@ export default async function TendersPage({ searchParams }: Params) {
         <EmptyState
           icon={<IconSearch className="h-4 w-4" />}
           title="Hier ist gerade nichts"
-          description={view === "recommended" ? "Keine offenen Empfehlungen. „Jetzt bei TED suchen“ oder eine Ausschreibung von Hand erfassen." : "Keine Einträge in dieser Ansicht."}
+          description={view === "recommended" ? "Keine offenen Empfehlungen. „Jetzt suchen“ oder eine Ausschreibung von Hand erfassen." : "Keine Einträge in dieser Ansicht."}
         />
       ) : (
         <ul className="flex flex-col gap-2">
@@ -108,6 +109,16 @@ export default async function TendersPage({ searchParams }: Params) {
           })}
         </ul>
       )}
+
+      <details className="card p-4">
+        <summary className="cursor-pointer list-none text-[12.5px] font-semibold text-ink">
+          Weitere Plattformen
+          <span className="ml-2 text-[11px] font-normal text-muted">Freelancer-Börsen und Vergabeportale mit deinen Suchbegriffen</span>
+        </summary>
+        <div className="mt-4">
+          <TenderPlatforms terms={settings.searchTerms ?? []} />
+        </div>
+      </details>
 
       <details className="card p-4">
         <summary className="cursor-pointer list-none text-[12.5px] font-semibold text-ink">Einstellungen: was {agentName("tender-scout")} sucht</summary>
