@@ -40,7 +40,8 @@ export function TenderPlatforms({ terms }: { terms: string[] }) {
   return (
     <div className="flex flex-col gap-3">
       <p className="text-[11.5px] text-muted">
-        TED und der Bekanntmachungsservice laufen automatisch. Für diese Portale gibt es keine offene Schnittstelle: Hier öffnest du die Suche mit deinen Suchbegriffen
+        Automatisch durchsucht werden TED, der Bekanntmachungsservice, die Vergabeplattform Berlin, simap.ch und Freelancer.com (abschaltbar in den Einstellungen).
+        Für diese Portale gibt es keine offene Schnittstelle: Hier öffnest du die Suche mit deinen Suchbegriffen
         und bewirbst dich direkt dort. Tipp: Lege auf dem Portal einen Suchalarm an und lass ihn an das Ausschreibungs-Postfach schicken, dann bewertet {agentName("tender-scout")} jeden
         Treffer automatisch.
       </p>

@@ -13,7 +13,24 @@ export const TENDER_STATUS: Record<TenderStatus, { label: string; className: str
   skipped: { label: "Gelassen", className: "bg-slate-100 text-slate-500" },
 };
 
-export const TENDER_SOURCE: Record<string, string> = { ted: "TED (EU)", bund: "Bekanntmachungsservice (DE)", mail: "Portal-Alarm", manual: "Von Hand" };
+export const TENDER_SOURCE: Record<string, string> = {
+  ted: "TED (EU)",
+  bund: "Bekanntmachungsservice (DE)",
+  berlin: "Vergabeplattform Berlin",
+  simap: "simap.ch (Schweiz)",
+  freelancer: "Freelancer.com",
+  mail: "Portal-Alarm",
+  manual: "Von Hand",
+};
+
+/** Sources Nora reads on her own, with a short note for the settings. */
+export const AUTOMATIC_SOURCES: { key: string; label: string; note: string }[] = [
+  { key: "ted", label: "TED (EU)", note: "EU-weite Ausschreibungen über der Schwelle" },
+  { key: "bund", label: "Bekanntmachungsservice", note: "Alle deutschen Vergaben, auch kleine" },
+  { key: "berlin", label: "Vergabeplattform Berlin", note: "Landesvergaben Berlin (RSS)" },
+  { key: "simap", label: "simap.ch", note: "Öffentliche Aufträge in der Schweiz" },
+  { key: "freelancer", label: "Freelancer.com", note: "Deutschsprachige Projekte von Firmen, eher klein" },
+];
 
 export const TENDER_VIEWS = [
   { key: "recommended", label: "Empfohlen" },

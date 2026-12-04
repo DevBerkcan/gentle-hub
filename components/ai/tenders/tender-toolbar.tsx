@@ -28,7 +28,7 @@ export function TenderToolbar({ scoring }: { scoring: boolean }) {
     startTransition(async () => {
       const result = await fetchTendersAction(days);
       if (!result.ok) setError(result.error);
-      else setMessage(`${agentName("tender-scout")} sucht bei TED und im Bekanntmachungsservice${days ? ` (letzte ${days} Tage, dort höchstens 14)` : ""}. Neue Treffer erscheinen in ein paar Minuten.`);
+      else setMessage(`${agentName("tender-scout")} sucht in allen eingeschalteten Quellen${days ? ` (letzte ${days} Tage, Bekanntmachungsservice höchstens 14)` : ""}. Neue Treffer erscheinen in ein paar Minuten.`);
       setTimeout(() => router.refresh(), 8_000);
     });
   }
@@ -78,7 +78,7 @@ export function TenderToolbar({ scoring }: { scoring: boolean }) {
         <button type="button" className="btn btn-secondary" disabled={pending} onClick={() => fetchNow(30)} title="Mit deinen Einstellungen, aber 30 Tage zurück">
           Letzte 30 Tage durchsuchen
         </button>
-        <span className="text-[11px] text-muted">{agentName("tender-scout")} sucht automatisch bei TED (EU) und im Bekanntmachungsservice (alle deutschen Vergaben, auch kleine). Portal-Alarme kommen über das Ausschreibungs-Postfach.</span>
+        <span className="text-[11px] text-muted">{agentName("tender-scout")} sucht automatisch bei TED, im Bekanntmachungsservice, auf der Vergabeplattform Berlin, bei simap.ch und Freelancer.com. Portal-Alarme kommen über das Ausschreibungs-Postfach.</span>
       </div>
       {message && <p className="text-[11.5px] text-emerald-700">{message}</p>}
       {error && <p className="text-[11.5px] text-rose-600">{error}</p>}

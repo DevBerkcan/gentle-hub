@@ -1392,6 +1392,8 @@ export type TenderSettings = {
   lookbackDays?: number;
   notify?: boolean;
   notifyMinFit?: number;
+  /** Automatic sources Nora reads; null/undefined = all. */
+  sources?: string[] | null;
 };
 
 export type TenderSearchHit = {

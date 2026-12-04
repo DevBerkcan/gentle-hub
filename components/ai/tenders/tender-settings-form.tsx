@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { saveTenderSettingsAction } from "@/app/actions";
 import type { TenderSettings } from "@/lib/types";
 import { agentName } from "@/lib/agent-personas";
+import { AUTOMATIC_SOURCES } from "@/lib/tenders";
 
 const list = (value: string) =>
   value
@@ -42,6 +43,7 @@ export function TenderSettingsForm({
     lookbackDays: String(settings.lookbackDays ?? 4),
     notify: settings.notify ?? true,
     notifyMinFit: String(settings.notifyMinFit ?? 65),
+    sources: settings.sources ?? AUTOMATIC_SOURCES.map((source) => source.key),
   });
 
   function set<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
@@ -69,6 +71,7 @@ export function TenderSettingsForm({
         lookbackDays: Number(form.lookbackDays) || 4,
         notify: form.notify,
         notifyMinFit: Number(form.notifyMinFit) || 65,
+        sources: form.sources,
       });
       if (!result.ok) {
         setError(result.error);
@@ -119,6 +122,28 @@ export function TenderSettingsForm({
           {errors.mailboxConnectionId && <span className="text-rose-600">{errors.mailboxConnectionId}</span>}
         </label>
       </div>
+      <fieldset className="flex flex-col gap-2 rounded-[8px] border border-line p-3">
+        <legend className="px-1 text-[12px] font-semibold text-ink">Quellen, die {agentName("tender-scout")} selbst durchsucht</legend>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {AUTOMATIC_SOURCES.map((source) => (
+            <label key={source.key} className="flex items-start gap-2 text-[12px] text-ink">
+              <input
+                type="checkbox"
+                className="mt-0.5"
+                checked={form.sources.includes(source.key)}
+                onChange={(event) =>
+                  set("sources", event.target.checked ? [...form.sources, source.key] : form.sources.filter((key) => key !== source.key))
+                }
+              />
+              <span>
+                <span className="font-semibold">{source.label}</span>
+                <span className="block text-[10.5px] text-muted">{source.note}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+        <span className="text-[10.5px] text-muted">Regionen gelten für deutsche Quellen; Schweiz und Freelancer.com schaltest du hier als Ganzes an oder aus.</span>
+      </fieldset>
       <div className="flex flex-wrap items-end gap-3 rounded-[8px] border border-line p-3">
         <label className="flex items-center gap-2 text-[12px] font-semibold text-ink">
           <input type="checkbox" checked={form.notify} onChange={(event) => set("notify", event.target.checked)} />
