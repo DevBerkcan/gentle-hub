@@ -8,6 +8,8 @@ import { SESSION_COOKIE, SESSION_MAX_AGE } from "@/lib/constants";
 import { getSessionToken } from "@/lib/session";
 import type { ActionFailure, ActionResult, LoginState } from "@/lib/action-types";
 import type {
+  TenderCompany,
+  TenderReferenceInput,
   Agent,
   BriefKind,
   TenderManualInput,
@@ -1224,6 +1226,34 @@ export async function devMergeAction(workflowId: string): Promise<ActionResult> 
   } catch (error) {
     return toFailure(error);
   }
+}
+
+const DOSSIER = "/ai/ausschreibungen/unterlagen";
+
+export async function saveTenderCompanyAction(company: TenderCompany) {
+  return tenderAction(async (token) => {
+    await api.saveTenderCompany(token, company);
+    return {};
+  }, [DOSSIER]);
+}
+
+export async function referenceCandidatesAction() {
+  return tenderAction(async (token) => ({ items: (await api.referenceCandidates(token)).items }), []);
+}
+
+export async function importReferenceAction(sourceType: string, sourceRef: string) {
+  return tenderAction(async (token) => ({ reference: await api.importReference(token, sourceType, sourceRef) }), [DOSSIER]);
+}
+
+export async function saveReferenceAction(id: string | null, input: TenderReferenceInput) {
+  return tenderAction(
+    async (token) => ({ reference: id ? await api.updateReference(token, id, input) : await api.createReference(token, input) }),
+    [DOSSIER],
+  );
+}
+
+export async function updateTenderDocumentAction(id: string, input: { title: string; validUntil?: string | null; archived: boolean }) {
+  return tenderAction(async (token) => ({ document: await api.updateTenderDocument(token, id, input) }), [DOSSIER]);
 }
 
 export async function tenderProposalAction(id: string) {

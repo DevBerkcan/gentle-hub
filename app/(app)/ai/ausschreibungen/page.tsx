@@ -57,6 +57,17 @@ export default async function TendersPage({ searchParams }: Params) {
 
       <TenderToolbar scoring={scoring} />
 
+      <Link
+        href="/ai/ausschreibungen/unterlagen"
+        className="card flex items-center justify-between gap-3 px-4 py-3 text-[12px] hover:bg-surface-2/60"
+      >
+        <span>
+          <span className="font-semibold text-ink">Bewerbungsmappe</span>
+          <span className="text-muted"> · Firmendaten, Referenzen aus Website, Vercel und GitHub, Nachweise. Daraus entsteht das ZIP zum Hochladen.</span>
+        </span>
+        <IconChevronRight className="h-4 w-4 shrink-0 text-subtle" />
+      </Link>
+
       <nav aria-label="Ansicht" className="flex flex-wrap gap-1">
         {TENDER_VIEWS.map((item) => (
           <Link

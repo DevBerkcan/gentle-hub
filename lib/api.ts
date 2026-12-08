@@ -1,5 +1,5 @@
 import { API_URL } from "@/lib/constants";
-import type {
+import type { TenderDossier, TenderCompany, ReferenceCandidate, TenderReference, TenderReferenceInput, TenderDocument,
   Agent,
   AgentDetail,
   AgentRun,
@@ -669,6 +669,26 @@ export const api = {
 
   devMerge: (token: string, workflowId: string) =>
     request<{ ok: boolean }>(`/api/ai/devteam/${encodeURIComponent(workflowId)}/merge`, { method: "POST", token, body: { confirm: true }, timeoutMs: 30_000 }),
+
+  tenderDossier: (token: string) => request<TenderDossier>("/api/ai/tenders/dossier", { token }),
+
+  saveTenderCompany: (token: string, company: TenderCompany) =>
+    request<{ company: TenderCompany }>("/api/ai/tenders/dossier/company", { method: "PUT", token, body: company }),
+
+  referenceCandidates: (token: string) =>
+    request<{ items: ReferenceCandidate[] }>("/api/ai/tenders/dossier/references/candidates", { token, timeoutMs: 30_000 }),
+
+  importReference: (token: string, sourceType: string, sourceRef: string) =>
+    request<TenderReference>("/api/ai/tenders/dossier/references/import", { method: "POST", token, body: { sourceType, sourceRef }, timeoutMs: 120_000 }),
+
+  createReference: (token: string, input: TenderReferenceInput) =>
+    request<TenderReference>("/api/ai/tenders/dossier/references", { method: "POST", token, body: input }),
+
+  updateReference: (token: string, id: string, input: TenderReferenceInput) =>
+    request<TenderReference>(`/api/ai/tenders/dossier/references/${encodeURIComponent(id)}`, { method: "PUT", token, body: input }),
+
+  updateTenderDocument: (token: string, id: string, input: { title: string; validUntil?: string | null; archived: boolean }) =>
+    request<TenderDocument>(`/api/ai/tenders/dossier/documents/${encodeURIComponent(id)}`, { method: "PUT", token, body: input }),
 
   tenderProposal: (token: string, id: string) =>
     request<unknown>(`/api/ai/tenders/${encodeURIComponent(id)}/proposal`, { method: "POST", token, body: {} }),

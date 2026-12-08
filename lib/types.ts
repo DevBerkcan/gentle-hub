@@ -1307,7 +1307,9 @@ export type TenderProposalContent = {
   solution?: string;
   workPackages?: { title?: string; description?: string; role?: string; hours?: number }[];
   timeline?: { phase?: string; weeks?: number }[];
-  evidence?: { item?: string; status?: "available" | "missing" | "check"; note?: string }[];
+  evidence?: { item?: string; status?: "available" | "missing" | "check"; note?: string; documentId?: string | null }[];
+  references?: { id?: string; why?: string; text?: string }[];
+  declarations?: { title?: string; text?: string }[];
   bidderQuestions?: string[];
   assumptions?: string[];
   priceSheet?: {
@@ -1324,6 +1326,82 @@ export type TenderProposal = {
   error?: string | null;
   at?: string | null;
   content?: TenderProposalContent | null;
+};
+
+export type TenderRevenue = { year: number; amountEur: number };
+
+export type TenderCompany = {
+  name?: string | null;
+  legalForm?: string | null;
+  street?: string | null;
+  postalCode?: string | null;
+  city?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  website?: string | null;
+  register?: string | null;
+  vatId?: string | null;
+  founded?: number | null;
+  employees?: number | null;
+  revenues?: TenderRevenue[] | null;
+  insurance?: string | null;
+  certifications?: string | null;
+  contactPerson?: string | null;
+  referenceSites?: string[] | null;
+};
+
+export type TenderReference = {
+  id: string;
+  status: "draft" | "approved" | "archived";
+  title: string;
+  client?: string | null;
+  industry?: string | null;
+  year?: number | null;
+  summary: string;
+  challenge?: string | null;
+  solution?: string | null;
+  result?: string | null;
+  services?: string | null;
+  technologies?: string | null;
+  url?: string | null;
+  contactName?: string | null;
+  sourceType: "website" | "vercel" | "github" | "manual";
+  sourceRef?: string | null;
+  updatedAt: string;
+};
+
+export type TenderReferenceInput = Omit<TenderReference, "id" | "sourceType" | "sourceRef" | "updatedAt">;
+
+export type TenderDocument = {
+  id: string;
+  kind: string;
+  kindLabel: string;
+  title: string;
+  fileName: string;
+  contentType: string;
+  sizeBytes: number;
+  validUntil?: string | null;
+  expired: boolean;
+  expiresSoon: boolean;
+  archived: boolean;
+  uploadedAt: string;
+  uploadedBy?: string | null;
+};
+
+export type ReferenceCandidate = {
+  sourceType: "website" | "vercel" | "github";
+  sourceRef: string;
+  title: string;
+  url?: string | null;
+  description?: string | null;
+  imported: boolean;
+};
+
+export type TenderDossier = {
+  company: TenderCompany;
+  references: TenderReference[];
+  documents: TenderDocument[];
+  documentKinds: { key: string; label: string }[];
 };
 
 export type TenderDetail = { tender: Tender; description?: string | null; analysis?: TenderAnalysis | null; proposal?: TenderProposal | null };
