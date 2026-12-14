@@ -1328,6 +1328,149 @@ export type TenderProposal = {
   content?: TenderProposalContent | null;
 };
 
+export type SeoSeverity = "critical" | "warning" | "info";
+
+export type SeoSiteSummary = {
+  projectId: string;
+  projectName: string;
+  projectStatus: string;
+  url?: string | null;
+  configured: boolean;
+  enabled: boolean;
+  lastAudit?: { id: string; status: string; at: string; score?: number | null; newIssues?: number | null } | null;
+};
+
+export type SeoOverview = {
+  google: { configured: boolean; accountEmail?: string | null };
+  pageSpeedKey: boolean;
+  github: boolean;
+  githubOwner?: string | null;
+  sites: SeoSiteSummary[];
+};
+
+export type SeoIssue = {
+  id: string;
+  code: string;
+  title: string;
+  why?: string | null;
+  area?: string | null;
+  severity: SeoSeverity;
+  url?: string | null;
+  detail?: string | null;
+  isNew: boolean;
+};
+
+export type SeoPageSpeed = {
+  strategy: string;
+  score?: number | null;
+  lcpMs?: number | null;
+  cls?: number | null;
+  inpMs?: number | null;
+  fieldLcpMs?: number | null;
+  tbtMs?: number | null;
+  fcpMs?: number | null;
+  opportunities: string[];
+};
+
+export type SeoSearchRow = { key: string; clicks: number; impressions: number; ctr: number; position: number };
+export type SeoSearchTotals = { clicks: number; impressions: number; ctr: number; position: number };
+
+export type SeoSearch = {
+  search: {
+    property: string;
+    from: string;
+    to: string;
+    current: SeoSearchTotals;
+    previous: SeoSearchTotals;
+    queries: SeoSearchRow[];
+    pages: SeoSearchRow[];
+    sitemaps: { path: string; lastSubmitted?: string | null; lastDownloaded?: string | null; isPending: boolean; errors: number; warnings: number }[];
+  };
+  opportunities: SeoSearchRow[];
+  lowCtr: SeoSearchRow[];
+};
+
+export type SeoAnalytics = {
+  propertyId: string;
+  sessions: number;
+  previousSessions: number;
+  users: number;
+  previousUsers: number;
+  events: { name: string; count: number; previous: number }[];
+  channels: { channel: string; sessions: number }[];
+};
+
+export type SeoPriority = {
+  title: string;
+  why: string;
+  impact: "high" | "medium" | "low";
+  effort: "small" | "medium" | "large";
+  area?: string;
+  issueCodes?: string[];
+  urls?: string[];
+  fixBrief?: string | null;
+};
+
+export type SeoAgentOutput = {
+  summary: string;
+  priorities: SeoPriority[];
+  keywordIdeas?: { query: string; action: string }[];
+  conversionNotes?: string[];
+};
+
+export type SeoAudit = {
+  id: string;
+  status: string;
+  createdAt: string;
+  completedAt?: string | null;
+  triggeredBy?: string | null;
+  siteUrl: string;
+  pagesChecked?: number | null;
+  score?: number | null;
+  newIssues?: number | null;
+  fixedIssues?: number | null;
+  fixed?: { code: string; url?: string | null; detail?: string | null }[] | null;
+  performance?: { mobile?: SeoPageSpeed; desktop?: SeoPageSpeed } | null;
+  search?: SeoSearch | null;
+  analytics?: SeoAnalytics | null;
+  agent?: SeoAgentOutput | null;
+  notes: string[];
+  issues: SeoIssue[];
+};
+
+export type SeoSiteSettings = {
+  projectId: string;
+  projectName: string;
+  projectStatus: string;
+  primaryUrl?: string | null;
+  configured: boolean;
+  enabled: boolean;
+  siteUrl?: string | null;
+  gscProperty?: string | null;
+  ga4PropertyId?: string | null;
+  repo?: string | null;
+  maxPages: number;
+};
+
+export type SeoDetail = {
+  site: SeoSiteSettings;
+  googleAccount?: string | null;
+  running: boolean;
+  lastError?: string | null;
+  audit?: SeoAudit | null;
+  fixes: { position: number; title: string; repo: string; issueNumber: number; issueUrl: string; createdAt: string; createdBy?: string | null }[];
+  history: { at: string; score: number }[];
+};
+
+export type SeoSettingsInput = {
+  enabled: boolean;
+  siteUrl: string;
+  gscProperty?: string | null;
+  ga4PropertyId?: string | null;
+  repo?: string | null;
+  maxPages: number;
+};
+
 export type TenderRevenue = { year: number; amountEur: number };
 
 export type TenderCompany = {

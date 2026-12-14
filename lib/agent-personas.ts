@@ -48,6 +48,7 @@ export const AGENT_PERSONAS: Record<string, AgentPersona> = {
   "lead-check": { firstName: "Selin", role: "Lead-Check", team: "vertrieb" },
   outreach: { firstName: "Cem", role: "Ansprache", team: "vertrieb" },
   "tender-scout": { firstName: "Nora", role: "Ausschreibungen", team: "vertrieb" },
+  "seo-analyst": { firstName: "Selin", role: "SEO, GEO & AEO", team: "vertrieb" },
 };
 
 export const PLANNED_PERSONAS: Record<string, AgentPersona> = {

@@ -201,6 +201,16 @@ const PERSONAS: Record<string, Persona> = {
     ),
     accessory: "radar",
   },
+  "seo-analyst": {
+    palette: { light: "#bbf7d0", base: "#16a34a", dark: "#14532d", eye: "#f0fdf4" },
+    glyph: (
+      <g {...stroke}>
+        <path d="M52 94h16" />
+        <path d="M54 94v-5M59 94v-8M64 94v-12" />
+        <path d="m53 84 5-4 4 2 6-6" />
+      </g>
+    ),
+  },
   "site-builder": {
     palette: { light: "#fbcfe8", base: "#db2777", dark: "#831843", eye: "#fdf2f8" },
     glyph: (

@@ -283,6 +283,16 @@ export const getTendersData = cache(async (view: string) => {
   return { ...list, ...settings };
 });
 
+export const getSeoOverviewData = cache(async () => {
+  const { token } = await requireAuth();
+  return api.seoOverview(token);
+});
+
+export const getSeoDetailData = cache(async (projectId: string) => {
+  const { token } = await requireAuth();
+  return api.seoDetail(token, projectId);
+});
+
 export const getTenderDossierData = cache(async () => {
   const { token } = await requireAuth();
   return api.tenderDossier(token);

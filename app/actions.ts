@@ -8,6 +8,7 @@ import { SESSION_COOKIE, SESSION_MAX_AGE } from "@/lib/constants";
 import { getSessionToken } from "@/lib/session";
 import type { ActionFailure, ActionResult, LoginState } from "@/lib/action-types";
 import type {
+  SeoSettingsInput,
   TenderCompany,
   TenderReferenceInput,
   Agent,
@@ -1226,6 +1227,24 @@ export async function devMergeAction(workflowId: string): Promise<ActionResult> 
   } catch (error) {
     return toFailure(error);
   }
+}
+
+export async function saveSeoSettingsAction(projectId: string, input: SeoSettingsInput) {
+  return tenderAction(async (token) => {
+    await api.saveSeoSettings(token, projectId, input);
+    return {};
+  }, [`/ai/seo/${projectId}`, "/ai/seo"]);
+}
+
+export async function startSeoAuditAction(projectId: string) {
+  return tenderAction(async (token) => {
+    await api.startSeoAudit(token, projectId);
+    return {};
+  }, [`/ai/seo/${projectId}`, "/ai/seo"]);
+}
+
+export async function requestSeoFixAction(projectId: string, auditId: string, position: number) {
+  return tenderAction(async (token) => ({ issue: await api.requestSeoFix(token, projectId, auditId, position) }), [`/ai/seo/${projectId}`]);
 }
 
 const DOSSIER = "/ai/ausschreibungen/unterlagen";

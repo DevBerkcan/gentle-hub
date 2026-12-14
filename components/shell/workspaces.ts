@@ -187,6 +187,12 @@ export const WORKSPACES: Workspace[] = [
             active: ({ pathname }) => pathname.startsWith("/ai/ausschreibungen"),
           },
           {
+            href: "/ai/seo",
+            label: "SEO & Sichtbarkeit",
+            icon: IconActivity,
+            active: ({ pathname }) => pathname.startsWith("/ai/seo"),
+          },
+          {
             href: "/ai/leads",
             label: "Lead-Finder",
             icon: IconUsers,

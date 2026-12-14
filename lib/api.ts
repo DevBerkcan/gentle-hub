@@ -1,5 +1,5 @@
 import { API_URL } from "@/lib/constants";
-import type { TenderDossier, TenderCompany, ReferenceCandidate, TenderReference, TenderReferenceInput, TenderDocument,
+import type { SeoOverview, SeoDetail, SeoSettingsInput, TenderDossier, TenderCompany, ReferenceCandidate, TenderReference, TenderReferenceInput, TenderDocument,
   Agent,
   AgentDetail,
   AgentRun,
@@ -669,6 +669,19 @@ export const api = {
 
   devMerge: (token: string, workflowId: string) =>
     request<{ ok: boolean }>(`/api/ai/devteam/${encodeURIComponent(workflowId)}/merge`, { method: "POST", token, body: { confirm: true }, timeoutMs: 30_000 }),
+
+  seoOverview: (token: string) => request<SeoOverview>("/api/ai/seo", { token }),
+
+  seoDetail: (token: string, projectId: string) => request<SeoDetail>(`/api/ai/seo/${encodeURIComponent(projectId)}`, { token }),
+
+  saveSeoSettings: (token: string, projectId: string, input: SeoSettingsInput) =>
+    request<{ ok: boolean }>(`/api/ai/seo/${encodeURIComponent(projectId)}/settings`, { method: "PUT", token, body: input }),
+
+  startSeoAudit: (token: string, projectId: string) =>
+    request<{ auditId: string }>(`/api/ai/seo/${encodeURIComponent(projectId)}/audit`, { method: "POST", token, body: {} }),
+
+  requestSeoFix: (token: string, projectId: string, auditId: string, position: number) =>
+    request<{ issueUrl: string; issueNumber: number }>(`/api/ai/seo/${encodeURIComponent(projectId)}/fix`, { method: "POST", token, body: { auditId, position } }),
 
   tenderDossier: (token: string) => request<TenderDossier>("/api/ai/tenders/dossier", { token }),
 
