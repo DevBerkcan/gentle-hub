@@ -8,6 +8,7 @@ import { SESSION_COOKIE, SESSION_MAX_AGE } from "@/lib/constants";
 import { getSessionToken } from "@/lib/session";
 import type { ActionFailure, ActionResult, LoginState } from "@/lib/action-types";
 import type {
+  SeoContentInput,
   SeoSettingsInput,
   TenderCompany,
   TenderReferenceInput,
@@ -1245,6 +1246,80 @@ export async function startSeoAuditAction(projectId: string) {
 
 export async function requestSeoFixAction(projectId: string, auditId: string, position: number) {
   return tenderAction(async (token) => ({ issue: await api.requestSeoFix(token, projectId, auditId, position) }), [`/ai/seo/${projectId}`]);
+}
+
+const seoPath = (projectId: string, tab: string) => [`/ai/seo/${projectId}/${tab}`];
+
+export async function addSeoKeywordsAction(projectId: string, queries: string[]) {
+  return tenderAction(async (token) => api.addSeoKeywords(token, projectId, queries), seoPath(projectId, "keywords"));
+}
+
+export async function deleteSeoKeywordAction(projectId: string, keywordId: string) {
+  return tenderAction(async (token) => {
+    await api.deleteSeoKeyword(token, projectId, keywordId);
+    return {};
+  }, seoPath(projectId, "keywords"));
+}
+
+export async function addSeoPromptAction(projectId: string, prompt: string) {
+  return tenderAction(async (token) => api.addSeoPrompt(token, projectId, prompt), seoPath(projectId, "ki"));
+}
+
+export async function deleteSeoPromptAction(projectId: string, promptId: string) {
+  return tenderAction(async (token) => {
+    await api.deleteSeoPrompt(token, projectId, promptId);
+    return {};
+  }, seoPath(projectId, "ki"));
+}
+
+export async function saveSeoBrandAction(projectId: string, brandTerms: string) {
+  return tenderAction(async (token) => api.saveSeoBrand(token, projectId, brandTerms), seoPath(projectId, "ki"));
+}
+
+export async function runSeoAiAction(projectId: string) {
+  return tenderAction(async (token) => api.runSeoAi(token, projectId), seoPath(projectId, "ki"));
+}
+
+export async function connectSeoGbpAction(projectId: string) {
+  return tenderAction(async (token) => api.connectSeoGbp(token, projectId), []);
+}
+
+export async function saveSeoGbpLocationAction(projectId: string, account: string, location: string) {
+  return tenderAction(async (token) => api.saveSeoGbpLocation(token, projectId, account, location), seoPath(projectId, "profil"));
+}
+
+export async function disconnectSeoGbpAction(projectId: string) {
+  return tenderAction(async (token) => {
+    await api.disconnectSeoGbp(token, projectId);
+    return {};
+  }, seoPath(projectId, "profil"));
+}
+
+export async function draftSeoReviewReplyAction(projectId: string, review: { reviewName: string; reviewer: string; stars: number; comment?: string | null }) {
+  return tenderAction(async (token) => api.draftSeoReviewReply(token, projectId, review), []);
+}
+
+export async function replySeoReviewAction(projectId: string, reviewName: string, comment: string) {
+  return tenderAction(async (token) => api.replySeoReview(token, projectId, reviewName, comment), seoPath(projectId, "profil"));
+}
+
+export async function createSeoContentAction(projectId: string, input: SeoContentInput) {
+  return tenderAction(async (token) => api.createSeoContent(token, projectId, input), seoPath(projectId, "inhalte"));
+}
+
+export async function saveSeoContentAction(projectId: string, draftId: string, markdown: string) {
+  return tenderAction(async (token) => api.saveSeoContent(token, projectId, draftId, markdown), seoPath(projectId, "inhalte"));
+}
+
+export async function orderSeoContentAction(projectId: string, draftId: string) {
+  return tenderAction(async (token) => api.orderSeoContent(token, projectId, draftId), seoPath(projectId, "inhalte"));
+}
+
+export async function deleteSeoContentAction(projectId: string, draftId: string) {
+  return tenderAction(async (token) => {
+    await api.deleteSeoContent(token, projectId, draftId);
+    return {};
+  }, seoPath(projectId, "inhalte"));
 }
 
 const DOSSIER = "/ai/ausschreibungen/unterlagen";

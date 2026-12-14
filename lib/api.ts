@@ -1,5 +1,5 @@
 import { API_URL } from "@/lib/constants";
-import type { SeoOverview, SeoDetail, SeoSettingsInput, TenderDossier, TenderCompany, ReferenceCandidate, TenderReference, TenderReferenceInput, TenderDocument,
+import type { SeoOverview, SeoDetail, SeoSettingsInput, SeoKeywords, SeoAiVisibility, SeoGbp, SeoGbpLocation, SeoGbpReviews, SeoContent, SeoContentInput, TenderDossier, TenderCompany, ReferenceCandidate, TenderReference, TenderReferenceInput, TenderDocument,
   Agent,
   AgentDetail,
   AgentRun,
@@ -682,6 +682,63 @@ export const api = {
 
   requestSeoFix: (token: string, projectId: string, auditId: string, position: number) =>
     request<{ issueUrl: string; issueNumber: number }>(`/api/ai/seo/${encodeURIComponent(projectId)}/fix`, { method: "POST", token, body: { auditId, position } }),
+
+  seoKeywords: (token: string, projectId: string) => request<SeoKeywords>(`/api/ai/seo/${encodeURIComponent(projectId)}/keywords`, { token }),
+
+  addSeoKeywords: (token: string, projectId: string, queries: string[]) =>
+    request<{ added: number }>(`/api/ai/seo/${encodeURIComponent(projectId)}/keywords`, { method: "POST", token, body: { queries } }),
+
+  deleteSeoKeyword: (token: string, projectId: string, keywordId: string) =>
+    request<void>(`/api/ai/seo/${encodeURIComponent(projectId)}/keywords/${encodeURIComponent(keywordId)}`, { method: "DELETE", token }),
+
+  seoAi: (token: string, projectId: string) => request<SeoAiVisibility>(`/api/ai/seo/${encodeURIComponent(projectId)}/ai`, { token }),
+
+  addSeoPrompt: (token: string, projectId: string, prompt: string) =>
+    request<{ ok: boolean }>(`/api/ai/seo/${encodeURIComponent(projectId)}/ai/prompts`, { method: "POST", token, body: { prompt } }),
+
+  deleteSeoPrompt: (token: string, projectId: string, promptId: string) =>
+    request<void>(`/api/ai/seo/${encodeURIComponent(projectId)}/ai/prompts/${encodeURIComponent(promptId)}`, { method: "DELETE", token }),
+
+  saveSeoBrand: (token: string, projectId: string, brandTerms: string) =>
+    request<{ ok: boolean }>(`/api/ai/seo/${encodeURIComponent(projectId)}/ai/brand`, { method: "PUT", token, body: { brandTerms } }),
+
+  runSeoAi: (token: string, projectId: string) =>
+    request<{ runId: string }>(`/api/ai/seo/${encodeURIComponent(projectId)}/ai/run`, { method: "POST", token, body: {} }),
+
+  seoGbp: (token: string, projectId: string) => request<SeoGbp>(`/api/ai/seo/${encodeURIComponent(projectId)}/gbp`, { token }),
+
+  connectSeoGbp: (token: string, projectId: string) =>
+    request<{ url: string }>(`/api/ai/seo/${encodeURIComponent(projectId)}/gbp/connect`, { method: "POST", token, body: {} }),
+
+  seoGbpLocations: (token: string, projectId: string) => request<SeoGbpLocation[]>(`/api/ai/seo/${encodeURIComponent(projectId)}/gbp/locations`, { token }),
+
+  saveSeoGbpLocation: (token: string, projectId: string, account: string, location: string) =>
+    request<{ ok: boolean }>(`/api/ai/seo/${encodeURIComponent(projectId)}/gbp/location`, { method: "PUT", token, body: { account, location } }),
+
+  disconnectSeoGbp: (token: string, projectId: string) =>
+    request<void>(`/api/ai/seo/${encodeURIComponent(projectId)}/gbp`, { method: "DELETE", token }),
+
+  seoGbpReviews: (token: string, projectId: string) => request<SeoGbpReviews>(`/api/ai/seo/${encodeURIComponent(projectId)}/gbp/reviews`, { token }),
+
+  draftSeoReviewReply: (token: string, projectId: string, review: { reviewName: string; reviewer: string; stars: number; comment?: string | null }) =>
+    request<{ reply: string }>(`/api/ai/seo/${encodeURIComponent(projectId)}/gbp/reviews/draft`, { method: "POST", token, body: review, timeoutMs: 120000 }),
+
+  replySeoReview: (token: string, projectId: string, reviewName: string, comment: string) =>
+    request<{ ok: boolean }>(`/api/ai/seo/${encodeURIComponent(projectId)}/gbp/reviews/reply`, { method: "POST", token, body: { reviewName, comment } }),
+
+  seoContent: (token: string, projectId: string) => request<SeoContent>(`/api/ai/seo/${encodeURIComponent(projectId)}/content`, { token }),
+
+  createSeoContent: (token: string, projectId: string, input: SeoContentInput) =>
+    request<{ draftId: string }>(`/api/ai/seo/${encodeURIComponent(projectId)}/content`, { method: "POST", token, body: input }),
+
+  saveSeoContent: (token: string, projectId: string, draftId: string, markdown: string) =>
+    request<{ ok: boolean; openFacts: boolean }>(`/api/ai/seo/${encodeURIComponent(projectId)}/content/${encodeURIComponent(draftId)}`, { method: "PUT", token, body: { markdown } }),
+
+  orderSeoContent: (token: string, projectId: string, draftId: string) =>
+    request<{ issueUrl: string; issueNumber: number }>(`/api/ai/seo/${encodeURIComponent(projectId)}/content/${encodeURIComponent(draftId)}/order`, { method: "POST", token, body: {} }),
+
+  deleteSeoContent: (token: string, projectId: string, draftId: string) =>
+    request<void>(`/api/ai/seo/${encodeURIComponent(projectId)}/content/${encodeURIComponent(draftId)}`, { method: "DELETE", token }),
 
   tenderDossier: (token: string) => request<TenderDossier>("/api/ai/tenders/dossier", { token }),
 

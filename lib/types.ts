@@ -1462,6 +1462,109 @@ export type SeoDetail = {
   history: { at: string; score: number }[];
 };
 
+export type SeoKeywordPoint = { position?: number | null; clicks: number; impressions: number; topPage?: string | null; periodTo: string; at: string };
+
+export type SeoKeywords = {
+  searchConsole: boolean;
+  gscProperty?: string | null;
+  max: number;
+  keywords: { id: string; query: string; createdAt: string; history: SeoKeywordPoint[] }[];
+  suggestions: { query: string; position: number; impressions: number }[];
+};
+
+export type SeoAiRun = {
+  id: string;
+  status: string;
+  createdAt: string;
+  completedAt?: string | null;
+  checks?: number | null;
+  mentioned?: number | null;
+  error?: string | null;
+  triggeredBy?: string | null;
+};
+
+export type SeoAiVisibility = {
+  engines: string[];
+  brandTerms?: string | null;
+  terms: string[];
+  maxPrompts: number;
+  prompts: { id: string; prompt: string }[];
+  running: boolean;
+  lastError?: string | null;
+  latest?: {
+    run: SeoAiRun;
+    results: { prompt: string; engine: string; mentioned: boolean; cited: boolean; excerpt?: string | null; error?: string | null; sources: string[] }[];
+  } | null;
+  history: SeoAiRun[];
+};
+
+export type SeoGbpSnapshot = {
+  title?: string | null;
+  metrics: { name: string; label: string; current: number; previous: number }[];
+  rating?: number | null;
+  reviewCount: number;
+  unanswered: number;
+  newReviews: number;
+};
+
+export type SeoGbp = {
+  configured: boolean;
+  redirectUri: string;
+  connected: boolean;
+  connectedAt?: string | null;
+  location?: string | null;
+  account?: string | null;
+  title?: string | null;
+  snapshot?: SeoGbpSnapshot | null;
+  snapshotAt?: string | null;
+};
+
+export type SeoGbpLocation = { account: string; location: string; title: string; address?: string | null; website?: string | null; phone?: string | null };
+
+export type SeoGbpReviews = {
+  average?: number | null;
+  total: number;
+  reviews: { name: string; reviewer: string; stars: number; comment?: string | null; createdAt?: string | null; reply?: string | null }[];
+};
+
+export type SeoContentDraft = {
+  id: string;
+  status: "queued" | "running" | "draft" | "failed" | "ordered";
+  kind: string;
+  kindLabel?: string | null;
+  topic: string;
+  keyword?: string | null;
+  language: string;
+  pageUrl?: string | null;
+  instructions?: string | null;
+  output?: { factsNeeded?: string[]; schemaTypes?: string[]; title?: string; metaDescription?: string } | null;
+  markdown?: string | null;
+  openFacts: boolean;
+  error?: string | null;
+  issueNumber?: number | null;
+  issueUrl?: string | null;
+  createdAt: string;
+  createdBy?: string | null;
+  updatedAt?: string | null;
+};
+
+export type SeoContent = {
+  repo?: string | null;
+  kinds: { value: string; label: string }[];
+  running: boolean;
+  drafts: SeoContentDraft[];
+  ideas: { query: string; action: string }[];
+};
+
+export type SeoContentInput = {
+  kind: string;
+  topic: string;
+  keyword?: string | null;
+  language: string;
+  pageUrl?: string | null;
+  instructions?: string | null;
+};
+
 export type SeoSettingsInput = {
   enabled: boolean;
   siteUrl: string;

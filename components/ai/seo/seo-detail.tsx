@@ -41,11 +41,9 @@ export function SeoDetailView({ detail }: { detail: SeoDetail }) {
         <div className="flex items-start gap-3">
           <AgentAvatar agentId="seo-analyst" size={64} state={detail.running ? "working" : "idle"} title={selin} />
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-subtle">SEO-Check</p>
-            <h1 className="text-[20px] font-semibold text-ink">{detail.site.projectName}</h1>
+            <p className="text-[13px] font-semibold text-ink">Website-Check von {selin}</p>
             <p className="text-[12px] text-muted">
-              {detail.site.siteUrl}
-              {audit && ` · ${audit.pagesChecked ?? 0} Seiten geprüft ${formatRelative(audit.completedAt ?? audit.createdAt)}`}
+              {audit ? `${audit.pagesChecked ?? 0} Seiten geprüft ${formatRelative(audit.completedAt ?? audit.createdAt)}` : "Technik, Inhalte, Ladezeit, Search Console und GA4"}
             </p>
           </div>
         </div>

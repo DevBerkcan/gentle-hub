@@ -293,6 +293,39 @@ export const getSeoDetailData = cache(async (projectId: string) => {
   return api.seoDetail(token, projectId);
 });
 
+export const getSeoKeywordsData = cache(async (projectId: string) => {
+  const { token } = await requireAuth();
+  return api.seoKeywords(token, projectId);
+});
+
+export const getSeoAiData = cache(async (projectId: string) => {
+  const { token } = await requireAuth();
+  return api.seoAi(token, projectId);
+});
+
+export const getSeoGbpData = cache(async (projectId: string) => {
+  const { token } = await requireAuth();
+  const gbp = await api.seoGbp(token, projectId);
+  // Live Google data: failures (API not approved yet, revoked access) are shown, not thrown.
+  let locations: Awaited<ReturnType<typeof api.seoGbpLocations>> | null = null;
+  let reviews: Awaited<ReturnType<typeof api.seoGbpReviews>> | null = null;
+  let liveError: string | null = null;
+  if (gbp.connected && gbp.configured) {
+    try {
+      if (gbp.location) reviews = await api.seoGbpReviews(token, projectId);
+      else locations = await api.seoGbpLocations(token, projectId);
+    } catch (error) {
+      liveError = error instanceof Error ? error.message : "Google ist gerade nicht erreichbar.";
+    }
+  }
+  return { gbp, locations, reviews, liveError };
+});
+
+export const getSeoContentData = cache(async (projectId: string) => {
+  const { token } = await requireAuth();
+  return api.seoContent(token, projectId);
+});
+
 export const getTenderDossierData = cache(async () => {
   const { token } = await requireAuth();
   return api.tenderDossier(token);

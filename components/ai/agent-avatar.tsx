@@ -211,6 +211,15 @@ const PERSONAS: Record<string, Persona> = {
       </g>
     ),
   },
+  "seo-content": {
+    palette: { light: "#fde68a", base: "#d97706", dark: "#78350f", eye: "#fffbeb" },
+    glyph: (
+      <g {...stroke}>
+        <path d="M53 80h14M53 85h14M53 90h9" />
+      </g>
+    ),
+    accessory: "pencil",
+  },
   "site-builder": {
     palette: { light: "#fbcfe8", base: "#db2777", dark: "#831843", eye: "#fdf2f8" },
     glyph: (
