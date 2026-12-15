@@ -1,5 +1,6 @@
 import { API_URL } from "@/lib/constants";
-import type { SeoOverview, SeoDetail, SeoSettingsInput, SeoKeywords, SeoAiVisibility, SeoGbp, SeoGbpLocation, SeoGbpReviews, SeoContent, SeoContentInput, TenderDossier, TenderCompany, ReferenceCandidate, TenderReference, TenderReferenceInput, TenderDocument,
+import type { SeoOverview, SeoDetail, SeoSettingsInput, SeoKeywords, SeoAiVisibility, SeoGbp, SeoGbpLocation, SeoGbpReviews,
+  SeoGbpPost, SeoContent, SeoContentInput, TenderDossier, TenderCompany, ReferenceCandidate, TenderReference, TenderReferenceInput, TenderDocument,
   Agent,
   AgentDetail,
   AgentRun,
@@ -725,6 +726,14 @@ export const api = {
 
   replySeoReview: (token: string, projectId: string, reviewName: string, comment: string) =>
     request<{ ok: boolean }>(`/api/ai/seo/${encodeURIComponent(projectId)}/gbp/reviews/reply`, { method: "POST", token, body: { reviewName, comment } }),
+
+  seoGbpPosts: (token: string, projectId: string) => request<SeoGbpPost[]>(`/api/ai/seo/${encodeURIComponent(projectId)}/gbp/posts`, { token }),
+
+  draftSeoGbpPost: (token: string, projectId: string, topic: string) =>
+    request<{ post: string }>(`/api/ai/seo/${encodeURIComponent(projectId)}/gbp/posts/draft`, { method: "POST", token, body: { topic }, timeoutMs: 120000 }),
+
+  publishSeoGbpPost: (token: string, projectId: string, summary: string, url: string | null) =>
+    request<{ ok: boolean }>(`/api/ai/seo/${encodeURIComponent(projectId)}/gbp/posts`, { method: "POST", token, body: { summary, url } }),
 
   seoContent: (token: string, projectId: string) => request<SeoContent>(`/api/ai/seo/${encodeURIComponent(projectId)}/content`, { token }),
 

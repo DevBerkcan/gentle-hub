@@ -1505,6 +1505,7 @@ export type SeoGbpSnapshot = {
   reviewCount: number;
   unanswered: number;
   newReviews: number;
+  nap?: { phone?: string | null; address?: string | null; phoneChecked: boolean; phoneOk: boolean; addressChecked: boolean; addressOk: boolean } | null;
 };
 
 export type SeoGbp = {
@@ -1526,6 +1527,8 @@ export type SeoGbpReviews = {
   total: number;
   reviews: { name: string; reviewer: string; stars: number; comment?: string | null; createdAt?: string | null; reply?: string | null }[];
 };
+
+export type SeoGbpPost = { name: string; summary: string; createdAt?: string | null; state?: string | null; url?: string | null };
 
 export type SeoContentDraft = {
   id: string;

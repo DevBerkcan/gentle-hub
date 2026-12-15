@@ -1303,6 +1303,14 @@ export async function replySeoReviewAction(projectId: string, reviewName: string
   return tenderAction(async (token) => api.replySeoReview(token, projectId, reviewName, comment), seoPath(projectId, "profil"));
 }
 
+export async function draftSeoGbpPostAction(projectId: string, topic: string) {
+  return tenderAction(async (token) => api.draftSeoGbpPost(token, projectId, topic), []);
+}
+
+export async function publishSeoGbpPostAction(projectId: string, summary: string, url: string | null) {
+  return tenderAction(async (token) => api.publishSeoGbpPost(token, projectId, summary, url), seoPath(projectId, "profil"));
+}
+
 export async function createSeoContentAction(projectId: string, input: SeoContentInput) {
   return tenderAction(async (token) => api.createSeoContent(token, projectId, input), seoPath(projectId, "inhalte"));
 }

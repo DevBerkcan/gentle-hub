@@ -309,16 +309,17 @@ export const getSeoGbpData = cache(async (projectId: string) => {
   // Live Google data: failures (API not approved yet, revoked access) are shown, not thrown.
   let locations: Awaited<ReturnType<typeof api.seoGbpLocations>> | null = null;
   let reviews: Awaited<ReturnType<typeof api.seoGbpReviews>> | null = null;
+  let posts: Awaited<ReturnType<typeof api.seoGbpPosts>> | null = null;
   let liveError: string | null = null;
   if (gbp.connected && gbp.configured) {
     try {
-      if (gbp.location) reviews = await api.seoGbpReviews(token, projectId);
+      if (gbp.location) [reviews, posts] = await Promise.all([api.seoGbpReviews(token, projectId), api.seoGbpPosts(token, projectId)]);
       else locations = await api.seoGbpLocations(token, projectId);
     } catch (error) {
       liveError = error instanceof Error ? error.message : "Google ist gerade nicht erreichbar.";
     }
   }
-  return { gbp, locations, reviews, liveError };
+  return { gbp, locations, reviews, posts, liveError };
 });
 
 export const getSeoContentData = cache(async (projectId: string) => {
