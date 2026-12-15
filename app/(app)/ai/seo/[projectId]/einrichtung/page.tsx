@@ -9,6 +9,6 @@ type Props = { params: Promise<{ projectId: string }>; searchParams: Promise<{ g
 export default async function SeoSetupPage({ params, searchParams }: Props) {
   const { projectId } = await params;
   const { google: status } = await searchParams;
-  const { setup, google } = await getSeoSetupData(projectId);
-  return <SeoSetupView setup={setup} google={google} status={status} />;
+  const { setup, google, run } = await getSeoSetupData(projectId);
+  return <SeoSetupView setup={setup} google={google} run={run} status={status} />;
 }

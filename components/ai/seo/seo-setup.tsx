@@ -4,7 +4,8 @@ import Link from "next/link";
 import { bindSeoResourceAction, scanSeoSetupAction, unbindSeoResourceAction } from "@/app/actions";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/cn";
-import type { GoogleStatus, SeoSetup, SeoSetupIntegration } from "@/lib/types";
+import type { GoogleStatus, SeoSetup, SeoSetupIntegration, SeoSetupRun } from "@/lib/types";
+import { SeoSetupRunPanel } from "@/components/ai/seo/seo-setup-run";
 import { GOOGLE_NOTICE, GoogleConnectionRow, useGoogleActions } from "@/components/ai/google-connections";
 
 const STATE: Record<SeoSetupIntegration["state"], { label: string; className: string }> = {
@@ -21,9 +22,9 @@ const STATE: Record<SeoSetupIntegration["state"], { label: string; className: st
 
 const KIND_ORDER = ["search_console", "analytics", "tag_manager", "business_profile", "consent", "clarity"];
 
-type Props = { setup: SeoSetup; google: GoogleStatus; status?: string };
+type Props = { setup: SeoSetup; google: GoogleStatus; run: SeoSetupRun | null; status?: string };
 
-export function SeoSetupView({ setup, google, status }: Props) {
+export function SeoSetupView({ setup, google, run, status }: Props) {
   const actions = useGoogleActions();
   const returnPath = `/ai/seo/${setup.projectId}/einrichtung`;
   const notice = status ? GOOGLE_NOTICE[status] : undefined;
@@ -49,6 +50,15 @@ export function SeoSetupView({ setup, google, status }: Props) {
           {actions.pending ? "Analysiert …" : setup.scannedAt ? "Erneut analysieren" : "Website analysieren"}
         </button>
       </section>
+
+      <SeoSetupRunPanel
+        projectId={setup.projectId}
+        run={run}
+        connections={setup.connections}
+        google={google}
+        scanned={Boolean(setup.scannedAt)}
+        returnPath={returnPath}
+      />
 
       {setup.tasks.length > 0 && (
         <section className="flex flex-col gap-2" aria-labelledby="setup-tasks">

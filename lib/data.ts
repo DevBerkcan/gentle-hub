@@ -329,8 +329,8 @@ export const getGoogleStatusData = cache(async () => {
 
 export const getSeoSetupData = cache(async (projectId: string) => {
   const { token } = await requireAuth();
-  const [setup, google] = await Promise.all([api.seoSetup(token, projectId), api.googleStatus(token)]);
-  return { setup, google };
+  const [setup, google, run] = await Promise.all([api.seoSetup(token, projectId), api.googleStatus(token), api.seoSetupRun(token, projectId)]);
+  return { setup, google, run: run.run };
 });
 
 export const getSeoContentData = cache(async (projectId: string) => {

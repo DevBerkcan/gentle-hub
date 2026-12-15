@@ -1309,6 +1309,30 @@ export async function unbindSeoResourceAction(projectId: string, bindingId: stri
   return tenderAction(async (token) => ({ setup: await api.unbindSeoResource(token, projectId, bindingId) }), seoPath(projectId, "einrichtung"));
 }
 
+export async function seoSetupAccountsAction(projectId: string, connectionId: string) {
+  return tenderAction(async (token) => ({ accounts: await api.seoSetupAccounts(token, projectId, connectionId) }), []);
+}
+
+export async function planSeoSetupAction(projectId: string, input: { connectionId: string; ga4Account?: string; gtmAccount?: string }) {
+  return tenderAction(async (token) => await api.planSeoSetup(token, projectId, input), seoPath(projectId, "einrichtung"));
+}
+
+export async function approveSeoSetupAction(projectId: string, runId: string, planHash: string) {
+  return tenderAction(async (token) => await api.approveSeoSetup(token, projectId, runId, planHash), seoPath(projectId, "einrichtung"));
+}
+
+export async function executeSeoSetupAction(projectId: string, runId: string) {
+  return tenderAction(async (token) => await api.executeSeoSetup(token, projectId, runId), seoPath(projectId, "einrichtung"));
+}
+
+export async function confirmSeoSetupStepAction(projectId: string, runId: string, code: string) {
+  return tenderAction(async (token) => await api.confirmSeoSetupStep(token, projectId, runId, code), seoPath(projectId, "einrichtung"));
+}
+
+export async function cancelSeoSetupAction(projectId: string, runId: string) {
+  return tenderAction(async (token) => await api.cancelSeoSetup(token, projectId, runId), seoPath(projectId, "einrichtung"));
+}
+
 export async function connectSeoGbpAction(projectId: string) {
   return tenderAction(async (token) => api.connectSeoGbp(token, projectId), []);
 }

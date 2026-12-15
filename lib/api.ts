@@ -94,7 +94,7 @@ import type { SeoOverview, SeoDetail, SeoSettingsInput, SeoKeywords, SeoAiVisibi
   DevProject,
   ProjectControlDetail,
   ProjectOverview,
-  Milestone,
+  Milestone, SeoSetupRun, SeoSetupAccounts
 } from "@/lib/types";
 
 export class ApiError extends Error {
@@ -730,6 +730,32 @@ export const api = {
 
   unbindSeoResource: (token: string, projectId: string, bindingId: string) =>
     request<SeoSetup>(`/api/ai/seo/${encodeURIComponent(projectId)}/setup/bindings/${encodeURIComponent(bindingId)}`, { method: "DELETE", token }),
+
+  seoSetupRun: (token: string, projectId: string) =>
+    request<{ run: SeoSetupRun | null }>(`/api/ai/seo/${encodeURIComponent(projectId)}/setup/run`, { token }),
+
+  seoSetupAccounts: (token: string, projectId: string, connectionId: string) =>
+    request<SeoSetupAccounts>(`/api/ai/seo/${encodeURIComponent(projectId)}/setup/accounts?connectionId=${encodeURIComponent(connectionId)}`, { token, timeoutMs: 30_000 }),
+
+  planSeoSetup: (token: string, projectId: string, input: { connectionId: string; ga4Account?: string; gtmAccount?: string }) =>
+    request<{ run: SeoSetupRun | null }>(`/api/ai/seo/${encodeURIComponent(projectId)}/setup/runs`, { method: "POST", token, body: input }),
+
+  approveSeoSetup: (token: string, projectId: string, runId: string, planHash: string) =>
+    request<{ run: SeoSetupRun | null }>(`/api/ai/seo/${encodeURIComponent(projectId)}/setup/runs/${encodeURIComponent(runId)}/approve`, { method: "POST", token, body: { planHash } }),
+
+  executeSeoSetup: (token: string, projectId: string, runId: string) =>
+    request<{ run: SeoSetupRun | null }>(`/api/ai/seo/${encodeURIComponent(projectId)}/setup/runs/${encodeURIComponent(runId)}/execute`, {
+      method: "POST", token, body: {}, timeoutMs: 180_000,
+    }),
+
+  confirmSeoSetupStep: (token: string, projectId: string, runId: string, code: string) =>
+    request<{ run: SeoSetupRun | null }>(
+      `/api/ai/seo/${encodeURIComponent(projectId)}/setup/runs/${encodeURIComponent(runId)}/steps/${encodeURIComponent(code)}/confirm`,
+      { method: "POST", token, body: {} },
+    ),
+
+  cancelSeoSetup: (token: string, projectId: string, runId: string) =>
+    request<{ run: null }>(`/api/ai/seo/${encodeURIComponent(projectId)}/setup/runs/${encodeURIComponent(runId)}`, { method: "DELETE", token }),
 
   seoGbp: (token: string, projectId: string) => request<SeoGbp>(`/api/ai/seo/${encodeURIComponent(projectId)}/gbp`, { token }),
 

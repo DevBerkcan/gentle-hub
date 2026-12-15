@@ -1881,3 +1881,36 @@ export type SeoSetup = {
   integrations: SeoSetupIntegration[];
   tasks: SeoSetupTask[];
 };
+
+export type SeoSetupStep = {
+  code: string;
+  title: string;
+  detail: string | null;
+  kind: "auto" | "google" | "github" | "manual";
+  status: "pending" | "done" | "skipped" | "waiting" | "failed";
+  error: string | null;
+  resultJson: string | null;
+  updatedAt: string | null;
+};
+
+export type SeoSetupRun = {
+  id: string;
+  status: "planned" | "approved" | "running" | "waiting" | "done" | "failed" | "cancelled";
+  planHash: string;
+  approvedBy: string | null;
+  approvedAt: string | null;
+  lastError: string | null;
+  createdAt: string;
+  createdBy: string | null;
+  completedAt: string | null;
+  connection: { id: string; mode: "agency" | "customer"; email: string | null; status: string } | null;
+  options: { ga4Account: string | null; gtmAccount: string | null } | null;
+  missingIntegrations: string[];
+  steps: SeoSetupStep[];
+};
+
+export type SeoSetupAccounts = {
+  analytics: { id: string; name: string }[];
+  tagManager: { id: string; name: string }[];
+  errors: Record<string, string>;
+};
