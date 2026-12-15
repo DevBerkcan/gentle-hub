@@ -1,6 +1,6 @@
 import { API_URL } from "@/lib/constants";
 import type { SeoOverview, SeoDetail, SeoSettingsInput, SeoKeywords, SeoAiVisibility, SeoGbp, SeoGbpLocation, SeoGbpReviews,
-  SeoGbpPost, SeoContent, SeoContentInput, TenderDossier, TenderCompany, ReferenceCandidate, TenderReference, TenderReferenceInput, TenderDocument,
+  SeoGbpPost, GoogleStatus, GoogleCallbackResult, GoogleConnection, SeoSetup, SeoContent, SeoContentInput, TenderDossier, TenderCompany, ReferenceCandidate, TenderReference, TenderReferenceInput, TenderDocument,
   Agent,
   AgentDetail,
   AgentRun,
@@ -705,6 +705,31 @@ export const api = {
 
   runSeoAi: (token: string, projectId: string) =>
     request<{ runId: string }>(`/api/ai/seo/${encodeURIComponent(projectId)}/ai/run`, { method: "POST", token, body: {} }),
+
+  googleStatus: (token: string) => request<GoogleStatus>("/api/ai/google/status", { token }),
+
+  connectGoogle: (token: string, input: { mode?: "agency" | "customer"; projectId?: string; integrations?: string[]; connectionId?: string; returnPath?: string }) =>
+    request<{ url: string }>("/api/ai/google/connect", { method: "POST", token, body: input }),
+
+  googleCallback: (token: string, input: { code: string | null; state: string | null; error: string | null }) =>
+    request<GoogleCallbackResult>("/api/ai/google/callback", { method: "POST", token, body: input, timeoutMs: 30_000 }),
+
+  checkGoogleConnection: (token: string, id: string) =>
+    request<GoogleConnection>(`/api/ai/google/connections/${encodeURIComponent(id)}/check`, { method: "POST", token, body: {}, timeoutMs: 30_000 }),
+
+  disconnectGoogle: (token: string, id: string) =>
+    request<void>(`/api/ai/google/connections/${encodeURIComponent(id)}`, { method: "DELETE", token }),
+
+  seoSetup: (token: string, projectId: string) => request<SeoSetup>(`/api/ai/seo/${encodeURIComponent(projectId)}/setup`, { token }),
+
+  scanSeoSetup: (token: string, projectId: string) =>
+    request<SeoSetup>(`/api/ai/seo/${encodeURIComponent(projectId)}/setup/scan`, { method: "POST", token, body: {}, timeoutMs: 120_000 }),
+
+  bindSeoResource: (token: string, projectId: string, input: { kind: string; externalId: string; connectionId: string }) =>
+    request<SeoSetup>(`/api/ai/seo/${encodeURIComponent(projectId)}/setup/bindings`, { method: "POST", token, body: input, timeoutMs: 60_000 }),
+
+  unbindSeoResource: (token: string, projectId: string, bindingId: string) =>
+    request<SeoSetup>(`/api/ai/seo/${encodeURIComponent(projectId)}/setup/bindings/${encodeURIComponent(bindingId)}`, { method: "DELETE", token }),
 
   seoGbp: (token: string, projectId: string) => request<SeoGbp>(`/api/ai/seo/${encodeURIComponent(projectId)}/gbp`, { token }),
 

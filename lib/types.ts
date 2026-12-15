@@ -1791,3 +1791,93 @@ export type DevDetail = {
 };
 
 export type TenderManualInput = { title: string; url?: string | null; buyer?: string | null; deadline?: string | null; valueEur?: number | null; text: string };
+
+// Google connections and onboarding setup (O0/O1) ----------------------------------------------------------------------
+
+export type GoogleConnection = {
+  id: string;
+  mode: "agency" | "customer";
+  projectId: string | null;
+  email: string | null;
+  status: "active" | "revoked" | "error" | "disconnected";
+  lastError: string | null;
+  lastCheckedAt: string | null;
+  createdAt: string;
+  createdBy: string | null;
+  integrations: string[];
+};
+
+export type GoogleIntegrationInfo = { key: string; label: string; write: boolean; purpose: string; scopes: string[] };
+
+export type GoogleStatus = {
+  configured: boolean;
+  redirectUri: string;
+  serviceAccount: string | null;
+  integrations: GoogleIntegrationInfo[];
+  defaults: string[];
+  agency: GoogleConnection[];
+};
+
+export type GoogleCallbackResult = {
+  status: "connected" | "partial" | "denied" | "expired" | "wrong_user" | "no_refresh" | "failed";
+  returnPath: string;
+  connectionId?: string;
+  missing?: string[];
+};
+
+export type SeoTrackingFindings = {
+  ga4: string[];
+  gtm: string[];
+  universalAnalytics: string[];
+  googleAds: string[];
+  clarity: string[];
+  metaPixel: string[];
+  bingUet: string[];
+  other: string[];
+  consentTools: string[];
+  consentModeDefault: boolean;
+  phones: string[];
+  emails: string[];
+  whatsApp: boolean;
+  forms: number;
+  booking: string[];
+  newsletter: string[];
+  shop: string[];
+  downloads: number;
+  pages: string[];
+};
+
+export type SeoSetupCandidate = {
+  kind: string;
+  externalId: string;
+  label: string;
+  detail: string | null;
+  connectionId: string;
+  connectionEmail: string | null;
+  reason: string;
+};
+
+export type SeoSetupIntegration = {
+  key: string;
+  label: string;
+  state: "connected" | "found" | "no_access" | "not_connected" | "missing" | "error" | "reconnect" | "warning" | "unknown";
+  detail: string;
+  bound: { id?: string; externalId: string; label: string | null; detail?: string | null; via?: string | null } | null;
+  candidates: SeoSetupCandidate[];
+};
+
+export type SeoSetupTask = { code: string; title: string; detail: string; link: string | null; linkLabel: string | null; owner: string };
+
+export type SeoSetup = {
+  projectId: string;
+  projectName: string;
+  siteUrl: string | null;
+  configured: boolean;
+  scannedAt: string | null;
+  tracking: SeoTrackingFindings | null;
+  fetchErrors: string[];
+  connectionErrors: { connectionId: string; email: string | null; errors: Record<string, string> }[];
+  connections: GoogleConnection[];
+  integrations: SeoSetupIntegration[];
+  tasks: SeoSetupTask[];
+};

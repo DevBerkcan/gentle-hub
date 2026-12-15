@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getCrmStatusData, getEmailConnectionEventsData, getEmailConnectionsData, getMessengerData } from "@/lib/data";
+import { getCrmStatusData, getEmailConnectionEventsData, getEmailConnectionsData, getGoogleStatusData, getMessengerData } from "@/lib/data";
 import { formatDateTime, formatRelative } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import type { EmailConnection } from "@/lib/types";
@@ -8,15 +8,20 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { MailboxFormButton } from "@/components/ai/mailbox-form-button";
 import { MailboxActions } from "@/components/ai/mailbox-actions";
 import { MessengerPanel } from "@/components/ai/messenger-panel";
+import { GoogleAgencyPanel } from "@/components/ai/google-connections";
 import { IconAlert, IconLock, IconMail } from "@/components/ui/icons";
 
 export const metadata: Metadata = { title: "Verbindungen" };
 
-export default async function AiConnectionsPage() {
-  const [{ items, encryptionConfigured }, messenger, crm] = await Promise.all([
+type Props = { searchParams: Promise<{ google?: string }> };
+
+export default async function AiConnectionsPage({ searchParams }: Props) {
+  const [{ items, encryptionConfigured }, messenger, crm, { google, user }, { google: googleStatus }] = await Promise.all([
     getEmailConnectionsData(),
     getMessengerData(),
     getCrmStatusData(),
+    getGoogleStatusData(),
+    searchParams,
   ]);
 
   return (
@@ -79,6 +84,8 @@ export default async function AiConnectionsPage() {
           </a>
         )}
       </section>
+
+      <GoogleAgencyPanel google={google} isOwner={user.isOwner === true} status={googleStatus} />
 
       <MessengerPanel status={messenger} />
     </div>

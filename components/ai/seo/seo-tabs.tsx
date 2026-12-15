@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 
 const TABS = [
   { href: "", label: "Website-Check" },
+  { href: "/einrichtung", label: "Einrichtung" },
   { href: "/keywords", label: "Keywords" },
   { href: "/ki", label: "KI-Sichtbarkeit" },
   { href: "/profil", label: "Unternehmensprofil" },

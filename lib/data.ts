@@ -322,6 +322,17 @@ export const getSeoGbpData = cache(async (projectId: string) => {
   return { gbp, locations, reviews, posts, liveError };
 });
 
+export const getGoogleStatusData = cache(async () => {
+  const { token, user } = await requireAuth();
+  return { google: await api.googleStatus(token), user };
+});
+
+export const getSeoSetupData = cache(async (projectId: string) => {
+  const { token } = await requireAuth();
+  const [setup, google] = await Promise.all([api.seoSetup(token, projectId), api.googleStatus(token)]);
+  return { setup, google };
+});
+
 export const getSeoContentData = cache(async (projectId: string) => {
   const { token } = await requireAuth();
   return api.seoContent(token, projectId);

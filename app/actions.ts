@@ -1280,6 +1280,35 @@ export async function runSeoAiAction(projectId: string) {
   return tenderAction(async (token) => api.runSeoAi(token, projectId), seoPath(projectId, "ki"));
 }
 
+export async function connectGoogleAction(input: { mode?: "agency" | "customer"; projectId?: string; integrations?: string[]; connectionId?: string; returnPath?: string }) {
+  return tenderAction(async (token) => api.connectGoogle(token, input), []);
+}
+
+const googlePaths = (projectId?: string) => (projectId ? ["/ai/connections", `/ai/seo/${projectId}/einrichtung`] : ["/ai/connections"]);
+
+export async function checkGoogleConnectionAction(id: string, projectId?: string) {
+  return tenderAction(async (token) => ({ connection: await api.checkGoogleConnection(token, id) }), googlePaths(projectId));
+}
+
+export async function disconnectGoogleAction(id: string, projectId?: string) {
+  return tenderAction(async (token) => {
+    await api.disconnectGoogle(token, id);
+    return {};
+  }, googlePaths(projectId));
+}
+
+export async function scanSeoSetupAction(projectId: string) {
+  return tenderAction(async (token) => ({ setup: await api.scanSeoSetup(token, projectId) }), seoPath(projectId, "einrichtung"));
+}
+
+export async function bindSeoResourceAction(projectId: string, kind: string, externalId: string, connectionId: string) {
+  return tenderAction(async (token) => ({ setup: await api.bindSeoResource(token, projectId, { kind, externalId, connectionId }) }), seoPath(projectId, "einrichtung"));
+}
+
+export async function unbindSeoResourceAction(projectId: string, bindingId: string) {
+  return tenderAction(async (token) => ({ setup: await api.unbindSeoResource(token, projectId, bindingId) }), seoPath(projectId, "einrichtung"));
+}
+
 export async function connectSeoGbpAction(projectId: string) {
   return tenderAction(async (token) => api.connectSeoGbp(token, projectId), []);
 }
