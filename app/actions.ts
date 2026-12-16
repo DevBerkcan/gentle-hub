@@ -40,6 +40,7 @@ import type {
   EmployeeSignature,
   EmployeeSignatureInput,
   LeadSearch,
+  WebsiteLead,
   InvitationInfo,
   TeamInvite,
   OutreachProduct,
@@ -746,6 +747,29 @@ export async function toggleMonitoringAction(projectId: string, isEnabled: boole
   try {
     await api.monitoringToggle(token, projectId, isEnabled);
     revalidatePath("/ai/monitoring");
+    return { ok: true };
+  } catch (error) {
+    return toFailure(error);
+  }
+}
+
+export async function updateWebsiteLeadAction(id: string, input: { status: string; notes: string | null }): Promise<ActionResult<{ lead: WebsiteLead }>> {
+  const token = await getSessionToken();
+  if (!token) return noSession();
+
+  try {
+    return { ok: true, lead: await api.updateWebsiteLead(token, id, input) };
+  } catch (error) {
+    return toFailure(error);
+  }
+}
+
+export async function deleteWebsiteLeadAction(id: string): Promise<ActionResult> {
+  const token = await getSessionToken();
+  if (!token) return noSession();
+
+  try {
+    await api.deleteWebsiteLead(token, id);
     return { ok: true };
   } catch (error) {
     return toFailure(error);

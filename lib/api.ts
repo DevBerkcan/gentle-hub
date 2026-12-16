@@ -41,6 +41,8 @@ import type { SeoOverview, SeoDetail, SeoSettingsInput, SeoKeywords, SeoAiVisibi
   EmployeeSignatureInput,
   EmployeeSignatureList,
   LeadFinderOverview,
+  WebsiteLead,
+  WebsiteLeads,
   LeadSearch,
   OutreachProduct,
   OutreachState,
@@ -505,6 +507,14 @@ export const api = {
 
   updateReplySettings: (token: string, input: ReplySettingsInput) =>
     request<ReplySettings>("/api/ai/settings/reply", { method: "PUT", token, body: input }),
+
+  websiteLeads: (token: string) => request<WebsiteLeads>("/api/ai/website-checks", { token }),
+
+  updateWebsiteLead: (token: string, id: string, input: { status: string; notes: string | null }) =>
+    request<WebsiteLead>(`/api/ai/website-checks/${encodeURIComponent(id)}`, { method: "PUT", token, body: input }),
+
+  deleteWebsiteLead: (token: string, id: string) =>
+    request<void>(`/api/ai/website-checks/${encodeURIComponent(id)}`, { method: "DELETE", token }),
 
   leadFinder: (token: string) => request<LeadFinderOverview>("/api/leadfinder", { token }),
 

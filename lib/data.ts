@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { requireAuth as requireSession } from "@/lib/session";
 import { setAgentNames } from "@/lib/agent-personas";
 import { buildOffice } from "@/lib/office";
@@ -24,6 +24,7 @@ import type {
   ReplySettings,
   EmployeeSignatureList,
   LeadFinderOverview,
+  WebsiteLeads,
   OutreachProduct,
   TeamMember,
   ProspectFilter,
@@ -229,6 +230,17 @@ export const getOfficeData = cache(async () => {
 export const getMonitoringData = cache(async (): Promise<MonitorOverview> => {
   const { token } = await requireAuth();
   return api.monitoring(token);
+});
+
+/** Null while the backend does not know the website check yet (the frontend is deployed separately). */
+export const getWebsiteLeadsData = cache(async (): Promise<WebsiteLeads | null> => {
+  const { token } = await requireAuth();
+  try {
+    return await api.websiteLeads(token);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
 });
 
 export const getLeadFinderData = cache(async (): Promise<LeadFinderOverview> => {

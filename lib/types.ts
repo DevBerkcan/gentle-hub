@@ -821,6 +821,31 @@ export type EmployeeSignature = EmployeeSignatureInput & {
 
 export type EmployeeSignatureList = { items: EmployeeSignature[]; brand: SignatureProfile; brandActive: boolean };
 
+// ---- Website check on gentlegroup.de ----------------------------------------------------
+
+export type WebsiteLeadStatus = "new" | "contacted" | "done";
+
+export type WebsiteLead = {
+  id: string;
+  host: string;
+  score: number;
+  name: string;
+  email: string;
+  company?: string | null;
+  phone?: string | null;
+  wantsCall: boolean;
+  status: WebsiteLeadStatus;
+  notes?: string | null;
+  leadAt: string;
+  result?: {
+    areas: { key: string; title: string; score?: number | null; findings: number }[];
+    findings: { area: string; severity: "critical" | "warning" | "info"; title: string; why: string; count: number }[];
+    accessibilityIssues: string[];
+  } | null;
+};
+
+export type WebsiteLeads = { configured: boolean; checksLast30Days: number; items: WebsiteLead[] };
+
 // ---- Lead-Finder (Arda) ----------------------------------------------------------------
 
 export type LeadCategoryOption = { key: string; label: string; group: string };
