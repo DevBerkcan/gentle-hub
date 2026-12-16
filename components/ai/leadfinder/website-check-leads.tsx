@@ -96,7 +96,10 @@ function LeadItem({ initial, onDeleted }: { initial: WebsiteLead; onDeleted: () 
           </div>
           <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[11.5px]">
             <a href={`https://${lead.host}`} target="_blank" rel="noopener noreferrer" className="break-all text-ink underline-offset-2 hover:underline">{lead.host}</a>
-            <span className="text-muted">{lead.score} von 100 Punkten</span>
+            <span className="text-muted">
+              {lead.score} von 100 Punkten
+              {typeof lead.result?.coverage === "number" && `, ${lead.result.coverage} % gemessen`}
+            </span>
             <a href={`mailto:${lead.email}`} className="break-all text-muted hover:text-ink">{lead.email}</a>
             {lead.phone && (
               <a href={`tel:${lead.phone.replace(/[^\d+]/g, "")}`} className="inline-flex items-center gap-1 text-ink underline-offset-2 hover:underline">
@@ -134,7 +137,12 @@ function LeadItem({ initial, onDeleted }: { initial: WebsiteLead; onDeleted: () 
                 {lead.result.areas.map((area) => (
                   <div key={area.key} className="flex justify-between gap-3">
                     <dt className="text-muted">{area.title}</dt>
-                    <dd className="font-semibold text-ink">{area.score ?? "nicht messbar"}</dd>
+                    <dd className="font-semibold text-ink">
+                      {area.score ?? "nicht messbar"}
+                      {typeof area.score === "number" && typeof area.coverage === "number" && area.coverage < 100 && (
+                        <span className="font-normal text-muted"> ({area.coverage} % gemessen)</span>
+                      )}
+                    </dd>
                   </div>
                 ))}
               </dl>
@@ -144,6 +152,7 @@ function LeadItem({ initial, onDeleted }: { initial: WebsiteLead; onDeleted: () 
                     <span className="text-muted">{SEVERITY_LABELS[finding.severity]}: </span>
                     <span className="text-ink">{finding.title}</span>
                     {finding.count > 1 && <span className="text-muted"> ({finding.count}-mal)</span>}
+                    {finding.effort && <span className="text-muted">, Aufwand {finding.effort}</span>}
                   </li>
                 ))}
                 {lead.result.accessibilityIssues.map((issue) => (
@@ -153,6 +162,9 @@ function LeadItem({ initial, onDeleted }: { initial: WebsiteLead; onDeleted: () 
                   </li>
                 ))}
               </ul>
+              {lead.result.unchecked && lead.result.unchecked.length > 0 && (
+                <p className="text-muted">Ungeprüft: {lead.result.unchecked.map((item) => item.title).join("; ")}</p>
+              )}
             </>
           )}
           <textarea

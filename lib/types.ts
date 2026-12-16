@@ -838,9 +838,12 @@ export type WebsiteLead = {
   notes?: string | null;
   leadAt: string;
   result?: {
-    areas: { key: string; title: string; score?: number | null; findings: number }[];
-    findings: { area: string; severity: "critical" | "warning" | "info"; title: string; why: string; count: number }[];
+    areas: { key: string; title: string; score?: number | null; findings: number; coverage?: number | null }[];
+    findings: { area: string; severity: "critical" | "warning" | "info"; title: string; why: string; count: number; effort?: string | null }[];
     accessibilityIssues: string[];
+    /** Measured share in percent; missing in checks from before the new scoring. */
+    coverage?: number | null;
+    unchecked?: { area: string; title: string; reason?: string | null }[];
   } | null;
 };
 
