@@ -16,19 +16,81 @@ import { FormError } from "@/components/ui/field";
 export function LoginForm({ backendOnline = true }: { backendOnline?: boolean }) {
   const [state, formAction, pending] = useActionState(loginAction, null);
   const [showPassword, setShowPassword] = useState(false);
+  // Controlled: React clears uncontrolled fields after an action, but the code step sends e-mail and password again.
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
+  const [seen, setSeen] = useState(state);
+  const [step, setStep] = useState<"password" | "code">("password");
   const passwordRef = useRef<HTMLInputElement>(null);
+  const codeRef = useRef<HTMLInputElement>(null);
+
+  // Password managers can fill the fields before React listens, so the submitted values count, not the state.
+  function submitPassword(formData: FormData) {
+    setEmail(String(formData.get("email") ?? ""));
+    setPassword(String(formData.get("password") ?? ""));
+    formAction(formData);
+  }
+
+  if (state !== seen) {
+    setSeen(state);
+    setCode("");
+    setStep(state?.step === "code" ? "code" : "password");
+    if (state?.error && state.step !== "code") setPassword("");
+  }
 
   useEffect(() => {
-    if (!state?.error) return;
-    if (passwordRef.current) {
-      passwordRef.current.value = "";
-      passwordRef.current.focus();
-    }
+    if (!state) return;
+    if (state.step === "code") codeRef.current?.focus();
+    else if (state.error) passwordRef.current?.focus();
   }, [state]);
 
+  if (step === "code") {
+    return (
+      <form action={formAction} className="mt-6 flex flex-col gap-4">
+        <FormError message={state?.error} />
+        <input type="hidden" name="email" value={email} />
+        <input type="hidden" name="password" value={password} />
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="code" className="label">
+            Code aus deiner Authenticator-App
+          </label>
+          <input
+            ref={codeRef}
+            id="code"
+            name="code"
+            required
+            autoComplete="one-time-code"
+            autoCapitalize="none"
+            spellCheck={false}
+            maxLength={30}
+            value={code}
+            onChange={(event) => setCode(event.target.value)}
+            className="input text-center font-mono text-[18px] tracking-[0.2em]"
+          />
+          <p className="text-[11px] leading-relaxed text-muted">Handy nicht da? Gib hier einen deiner Notfallcodes ein.</p>
+        </div>
+        <button type="submit" disabled={pending || !code.trim()} className="btn btn-primary btn-lg w-full">
+          {pending ? <IconLoader className="h-4 w-4" /> : <IconLockCheck className="h-4 w-4" />}
+          {pending ? "Prüft …" : "Bestätigen"}
+        </button>
+        <button
+          type="button"
+          className="btn btn-ghost h-8 text-[11.5px]"
+          onClick={() => {
+            setPassword("");
+            setStep("password");
+          }}
+        >
+          Zurück
+        </button>
+      </form>
+    );
+  }
+
   return (
-    <form action={formAction} className="mt-6 flex flex-col gap-4">
-      <FormError message={state?.error} />
+    <form action={submitPassword} className="mt-6 flex flex-col gap-4">
+      <FormError message={state?.step === "code" ? undefined : state?.error} />
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="email" className="label">
@@ -43,6 +105,8 @@ export function LoginForm({ backendOnline = true }: { backendOnline?: boolean })
             required
             autoComplete="username"
             autoFocus
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
             placeholder="name@gentlegroup.de"
             className="input pl-10"
           />
@@ -61,6 +125,8 @@ export function LoginForm({ backendOnline = true }: { backendOnline?: boolean })
             type={showPassword ? "text" : "password"}
             required
             autoComplete="current-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
             placeholder="••••••••••••"
             className="input pr-11"
           />

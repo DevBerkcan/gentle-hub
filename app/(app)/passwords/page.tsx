@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCredentialsData } from "@/lib/data";
+import { requireAuth } from "@/lib/session";
 import { isCredentialCategory } from "@/lib/constants";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -26,6 +27,7 @@ export default async function PasswordsPage({
   const tag = first(params.tag)?.replace(/^#+/, "").slice(0, 40);
   const filtered = Boolean(category || query || tag);
 
+  const { user } = await requireAuth();
   const { items, stats } = await getCredentialsData(category, query, tag);
 
   return (
@@ -36,7 +38,7 @@ export default async function PasswordsPage({
         description="Postfächer, Hosting-Panels, Domains und Software-Logins der Gentle Group – mit AES-256-GCM verschlüsselt und erst nach ausdrücklicher Anzeige entschlüsselt. Jede Anzeige wird protokolliert."
         action={
           <>
-            <ImportCredentialsButton />
+            {user.isOwner && <ImportCredentialsButton />}
             <NewCredentialButton />
           </>
         }
@@ -54,7 +56,9 @@ export default async function PasswordsPage({
           description={
             filtered
               ? "Ändere Suche, Tag oder Kategorie oder lege einen neuen Eintrag an."
-              : "Importiere einen CSV-Export aus Chrome oder lege das erste Passwort an."
+              : !user.isOwner
+                ? "Hier erscheinen Passwörter, die ein Inhaber für dich freigibt, und Einträge, die du selbst anlegst."
+                : "Importiere einen CSV-Export aus Chrome oder lege das erste Passwort an."
           }
           action={
             filtered ? (

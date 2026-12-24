@@ -24,8 +24,15 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
   }
 });
 
-/** Requires a valid session. Redirects to /login otherwise. */
+/** Requires a valid session with a second factor. Redirects to /login or to the setup otherwise. */
 export async function requireAuth(): Promise<{ token: string; user: User }> {
+  const session = await requireSignIn();
+  if (session.user.mfaSetupRequired) redirect("/sicherheit");
+  return session;
+}
+
+/** Valid session only; for the page where the second factor is set up. */
+export async function requireSignIn(): Promise<{ token: string; user: User }> {
   const token = await getSessionToken();
   if (!token) redirect("/login");
 

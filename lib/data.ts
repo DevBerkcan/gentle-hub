@@ -4,6 +4,8 @@ import { requireAuth as requireSession } from "@/lib/session";
 import { setAgentNames } from "@/lib/agent-personas";
 import { buildOffice } from "@/lib/office";
 import type {
+  DeviceSession,
+  MfaStatus,
   AgentDetail,
   AiOverview,
   ApprovalDetail,
@@ -264,6 +266,18 @@ export const getWebsiteLeadsData = cache(async (): Promise<WebsiteLeads | null> 
 export const getLeadFinderData = cache(async (): Promise<LeadFinderOverview> => {
   const { token } = await requireAuth();
   return api.leadFinder(token);
+});
+
+/** Null while the API does not have these endpoints yet or cannot answer. */
+export const getAccountSecurityData = cache(async (): Promise<{ mfa: MfaStatus; sessions: DeviceSession[] } | null> => {
+  const { token } = await requireAuth();
+  try {
+    const [mfa, sessions] = await Promise.all([api.mfaStatus(token), api.deviceSessions(token)]);
+    return { mfa, sessions: sessions.items };
+  } catch (error) {
+    if (error instanceof ApiError) return null;
+    throw error;
+  }
 });
 
 export const getTeamData = cache(async (): Promise<TeamMember[]> => {

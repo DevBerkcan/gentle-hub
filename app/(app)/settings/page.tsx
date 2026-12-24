@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { getHealth, getTeamData } from "@/lib/data";
+import { getAccountSecurityData, getHealth, getTeamData } from "@/lib/data";
+import { DeviceList } from "@/components/settings/device-list";
+import { MfaPanel } from "@/components/settings/mfa-panel";
 import { TeamManager } from "@/components/settings/team-manager";
 import { requireAuth } from "@/lib/session";
 import { API_URL } from "@/lib/constants";
@@ -23,7 +25,11 @@ export const metadata: Metadata = { title: "Einstellungen" };
 
 export default async function SettingsPage() {
   const { user } = await requireAuth();
-  const [health, team] = await Promise.all([getHealth(), user.isOwner ? getTeamData() : Promise.resolve(null)]);
+  const [health, team, security] = await Promise.all([
+    getHealth(),
+    user.isOwner ? getTeamData() : Promise.resolve(null),
+    getAccountSecurityData(),
+  ]);
   const online = health?.status === "ok";
 
   return (
@@ -80,7 +86,10 @@ export default async function SettingsPage() {
             </dl>
           </section>
 
-          {team && <TeamManager members={team} />}
+          {security && <MfaPanel status={security.mfa} />}
+          {security && <DeviceList sessions={security.sessions} />}
+
+          {team && <TeamManager members={team} currentUserId={user.id} />}
 
           <section className="card p-5 sm:p-6" aria-labelledby="password-heading">
             <div className="mb-4 flex items-center gap-2.5">
@@ -160,6 +169,8 @@ export default async function SettingsPage() {
             <ul className="mt-2.5 flex flex-col gap-1.5 text-[10.5px] leading-relaxed text-muted">
               <li>Geheimnisse sind mit AES-256-GCM verschlüsselt.</li>
               <li>Die Anzeige eines Geheimnisses wird protokolliert.</li>
+              <li>Jedes Konto hat seinen eigenen zweiten Faktor.</li>
+              <li>Teammitglieder sehen nur freigegebene Passwörter und Postfächer.</li>
               <li>Sitzungen laufen nach 30 Tagen ab.</li>
               <li>Zugriff nur für Inhaber und eingeladene Teammitglieder.</li>
               <li>Einladungslinks sind einmalig und 7 Tage gültig.</li>

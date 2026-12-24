@@ -32,7 +32,7 @@ export default async function LoginPage({
   } catch {
     // Backend unreachable: keep the login form usable.
   }
-  if (user) redirect("/");
+  if (user) redirect(user.mfaSetupRequired ? "/sicherheit" : "/");
 
   const health = await getHealth();
   const backendOnline = health?.status === "ok";

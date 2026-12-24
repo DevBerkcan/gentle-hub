@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "Verbindungen" };
 type Props = { searchParams: Promise<{ google?: string }> };
 
 export default async function AiConnectionsPage({ searchParams }: Props) {
-  const [{ items, encryptionConfigured }, messenger, crm, { google, user }, { google: googleStatus }] = await Promise.all([
+  const [{ items, encryptionConfigured, canManage = true }, messenger, crm, { google, user }, { google: googleStatus }] = await Promise.all([
     getEmailConnectionsData(),
     getMessengerData(),
     getCrmStatusData(),
@@ -30,7 +30,7 @@ export default async function AiConnectionsPage({ searchParams }: Props) {
         eyebrow="AI Operations"
         title="Verbindungen"
         description="Postfächer per IMAP/SMTP über TLS. Zugangsdaten werden nur serverseitig und verschlüsselt gespeichert."
-        action={<MailboxFormButton disabled={!encryptionConfigured} />}
+        action={canManage ? <MailboxFormButton disabled={!encryptionConfigured} /> : undefined}
       />
 
       {!encryptionConfigured && (
@@ -48,13 +48,17 @@ export default async function AiConnectionsPage({ searchParams }: Props) {
         {items.length === 0 ? (
           <EmptyState
             icon={<IconMail className="h-4 w-4" />}
-            title="Noch kein Postfach verbunden"
-            description="Füge deine Postfächer hinzu. Alle Mails erscheinen danach gemeinsam im Posteingang."
+            title={canManage ? "Noch kein Postfach verbunden" : "Noch kein Postfach freigegeben"}
+            description={
+              canManage
+                ? "Füge deine Postfächer hinzu. Alle Mails erscheinen danach gemeinsam im Posteingang."
+                : "Ein Inhaber kann dir Postfächer unter „Einstellungen“ → „Team“ freigeben."
+            }
           />
         ) : (
           <div className="grid gap-4 xl:grid-cols-2">
             {items.map((connection) => (
-              <MailboxCard key={connection.id} connection={connection} />
+              <MailboxCard key={connection.id} connection={connection} canManage={canManage} />
             ))}
           </div>
         )}
@@ -92,8 +96,8 @@ export default async function AiConnectionsPage({ searchParams }: Props) {
   );
 }
 
-async function MailboxCard({ connection }: { connection: EmailConnection }) {
-  const events = await getEmailConnectionEventsData(connection.id);
+async function MailboxCard({ connection, canManage }: { connection: EmailConnection; canManage: boolean }) {
+  const events = canManage ? await getEmailConnectionEventsData(connection.id) : [];
   const healthy = connection.lastSyncStatus !== "error";
 
   return (
@@ -111,7 +115,7 @@ async function MailboxCard({ connection }: { connection: EmailConnection }) {
           <h3 className="truncate text-[13.5px] font-semibold text-ink">{connection.label}</h3>
           <p className="truncate text-[11.5px] text-muted">{connection.emailAddress}</p>
         </div>
-        <MailboxFormButton connection={connection} />
+        {canManage && <MailboxFormButton connection={connection} />}
       </header>
 
       <div className="flex flex-wrap gap-1.5 text-[10px] font-semibold">
@@ -148,9 +152,11 @@ async function MailboxCard({ connection }: { connection: EmailConnection }) {
         </p>
       )}
 
-      <MailboxActions id={connection.id} address={connection.emailAddress} enabled={connection.isEnabled} analysis={connection.analysisEnabled} />
+      {canManage && (
+        <MailboxActions id={connection.id} address={connection.emailAddress} enabled={connection.isEnabled} analysis={connection.analysisEnabled} />
+      )}
 
-      <details className="border-t border-line pt-3">
+      <details className="border-t border-line pt-3" hidden={!canManage}>
         <summary className="cursor-pointer text-[11.5px] font-semibold text-ink">Verlauf & Fehlerhistorie ({events.length})</summary>
         <ul className="mt-2 flex flex-col gap-1.5">
           {events.map((event, index) => (

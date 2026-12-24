@@ -1,5 +1,5 @@
 import { API_URL } from "@/lib/constants";
-import type { SeoOverview, SeoDetail, SeoSettingsInput, SeoKeywords, SeoAiVisibility, SeoGbp, SeoGbpLocation, SeoGbpReviews,
+import type { DeviceSession, MemberAccess, MfaSetup, MfaStatus, SeoOverview, SeoDetail, SeoSettingsInput, SeoKeywords, SeoAiVisibility, SeoGbp, SeoGbpLocation, SeoGbpReviews,
   SeoGbpPost, GoogleStatus, GoogleCallbackResult, GoogleConnection, SeoSetup, SeoContent, SeoContentInput, TenderDossier, TenderCompany, ReferenceCandidate, TenderReference, TenderReferenceInput, TenderDocument,
   Agent,
   AgentDetail,
@@ -115,6 +115,7 @@ export class ApiError extends Error {
 }
 
 type RequestOptions = {
+  headers?: Record<string, string>;
   method?: "GET" | "POST" | "PUT" | "DELETE";
   body?: unknown;
   token?: string | null;
@@ -124,6 +125,7 @@ type RequestOptions = {
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
+  Object.assign(headers, options.headers);
   if (options.token) headers.Authorization = `Bearer ${options.token}`;
 
   let response: Response;
@@ -171,16 +173,47 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
 export const api = {
   health: () => request<Health>("/api/health", { timeoutMs: 8_000 }),
 
-  login: (email: string, password: string) =>
+  /** `device` is the visitor's browser and address: this call comes from the Next server, not from the browser. */
+  login: (email: string, password: string, code: string | null, device: { ip: string | null; agent: string | null }) =>
     request<LoginResponse>("/api/auth/login", {
       method: "POST",
-      body: { email, password },
+      body: { email, password, code },
+      headers: {
+        ...(device.ip ? { "X-Hub-Client-Ip": device.ip } : {}),
+        ...(device.agent ? { "X-Hub-Client-Agent": device.agent } : {}),
+      },
       timeoutMs: 20_000,
     }),
 
   me: (token: string) => request<User>("/api/auth/me", { token }),
 
   logout: (token: string) => request<void>("/api/auth/logout", { method: "POST", token }),
+
+  mfaStatus: (token: string) => request<MfaStatus>("/api/auth/mfa", { token }),
+
+  mfaSetup: (token: string, input: { password: string; code: string | null }) =>
+    request<MfaSetup>("/api/auth/mfa/setup", { method: "POST", token, body: input }),
+
+  mfaEnable: (token: string, code: string) =>
+    request<{ recoveryCodes: string[] }>("/api/auth/mfa/enable", { method: "POST", token, body: { code } }),
+
+  mfaRecoveryCodes: (token: string, input: { password: string; code: string }) =>
+    request<{ recoveryCodes: string[] }>("/api/auth/mfa/recovery-codes", { method: "POST", token, body: input }),
+
+  deviceSessions: (token: string) => request<{ items: DeviceSession[] }>("/api/auth/sessions", { token }),
+
+  revokeSession: (token: string, id: string) =>
+    request<void>(`/api/auth/sessions/${encodeURIComponent(id)}`, { method: "DELETE", token }),
+
+  revokeOtherSessions: (token: string) => request<void>("/api/auth/sessions/revoke-others", { method: "POST", token }),
+
+  resetMemberMfa: (token: string, id: string) =>
+    request<TeamMember>(`/api/team/${encodeURIComponent(id)}/reset-mfa`, { method: "POST", token }),
+
+  memberAccess: (token: string, id: string) => request<MemberAccess>(`/api/team/${encodeURIComponent(id)}/access`, { token }),
+
+  saveMemberAccess: (token: string, id: string, input: { credentialIds: string[]; mailboxIds: string[] }) =>
+    request<MemberAccess>(`/api/team/${encodeURIComponent(id)}/access`, { method: "PUT", token, body: input }),
 
   team: (token: string) => request<{ items: TeamMember[] }>("/api/team", { token }),
 
@@ -370,7 +403,7 @@ export const api = {
 
   // Mailboxes & E-Mail Intelligence
   emailConnections: (token: string) =>
-    request<{ items: EmailConnection[]; encryptionConfigured: boolean }>("/api/ai/connections/email", { token }),
+    request<{ items: EmailConnection[]; encryptionConfigured: boolean; canManage?: boolean }>("/api/ai/connections/email", { token }),
 
   createEmailConnection: (token: string, input: EmailConnectionInput) =>
     request<EmailConnection>("/api/ai/connections/email", { method: "POST", token, body: input }),

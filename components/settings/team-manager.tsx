@@ -2,11 +2,12 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { inviteMemberAction, reinviteMemberAction, updateMemberAction } from "@/app/actions";
+import { inviteMemberAction, reinviteMemberAction, resetMemberMfaAction, updateMemberAction } from "@/app/actions";
 import { cn } from "@/lib/cn";
 import { formatDateTime } from "@/lib/format";
 import type { FieldErrors } from "@/lib/action-types";
 import type { TeamInvite, TeamMember, TeamMemberStatus } from "@/lib/types";
+import { MemberAccessDialog } from "@/components/settings/member-access-dialog";
 import { FormError } from "@/components/ui/field";
 import { IconCheck, IconCopy, IconLoader, IconPlus } from "@/components/ui/icons";
 
@@ -18,8 +19,8 @@ const STATUS: Record<TeamMemberStatus, { label: string; tone: string }> = {
   deactivated: { label: "Deaktiviert", tone: "bg-surface-2 text-muted" },
 };
 
-/** Owners invite team members by link; the member chooses her own password. */
-export function TeamManager({ members }: { members: TeamMember[] }) {
+/** Owners invite team members by link, share passwords and mailboxes with them and reset a lost second factor. */
+export function TeamManager({ members, currentUserId }: { members: TeamMember[]; currentUserId: string }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -27,6 +28,7 @@ export function TeamManager({ members }: { members: TeamMember[] }) {
   const [error, setError] = useState<string | null>(null);
   const [invite, setInvite] = useState<TeamInvite | null>(null);
   const [copied, setCopied] = useState(false);
+  const [accessFor, setAccessFor] = useState<TeamMember | null>(null);
   const [pending, startTransition] = useTransition();
 
   function showInvite(result: TeamInvite) {
@@ -77,6 +79,24 @@ export function TeamManager({ members }: { members: TeamMember[] }) {
     });
   }
 
+  function resetMfa(member: TeamMember) {
+    if (
+      !window.confirm(
+        `Zwei-Faktor-Anmeldung von ${member.displayName} zurücksetzen? Alle Geräte werden abgemeldet. Bei der nächsten Anmeldung reicht das Passwort, danach muss die App neu eingerichtet werden. Vergewissere dich vorher persönlich, dass die Bitte echt ist.`,
+      )
+    )
+      return;
+    setError(null);
+    startTransition(async () => {
+      const result = await resetMemberMfaAction(member.id);
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      router.refresh();
+    });
+  }
+
   async function copy() {
     if (!invite) return;
     try {
@@ -94,7 +114,8 @@ export function TeamManager({ members }: { members: TeamMember[] }) {
       </h2>
       <p className="mt-1 text-[11.5px] leading-relaxed text-muted">
         Lade Mitarbeiter mit Name und E-Mail ein. Du bekommst einen Link (7 Tage gültig, einmal nutzbar), über den sie ihr Passwort selbst
-        festlegen. Hat jemand das Passwort vergessen: „Neuer Link“.
+        festlegen. Hat jemand das Passwort vergessen: „Neuer Link“. Teammitglieder sehen nur Passwörter und Postfächer, die du unter „Freigaben“
+        auswählst.
       </p>
       <FormError message={error} />
 
@@ -129,8 +150,28 @@ export function TeamManager({ members }: { members: TeamMember[] }) {
               </p>
             </div>
             <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-semibold", STATUS[member.status].tone)}>{STATUS[member.status].label}</span>
+            {member.isActive && member.mfaEnabled !== undefined && (
+              <span
+                className={cn(
+                  "rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                  member.mfaEnabled ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200" : "bg-surface-2 text-muted",
+                )}
+              >
+                {member.mfaEnabled ? "2FA aktiv" : "2FA fehlt"}
+              </span>
+            )}
+            {member.mfaEnabled && member.id !== currentUserId && (
+              <button type="button" className="btn btn-ghost h-8 px-2 text-[11.5px]" disabled={pending} onClick={() => resetMfa(member)}>
+                2FA zurücksetzen
+              </button>
+            )}
             {!member.isOwner && (
               <div className="flex gap-1">
+                {member.isActive && member.mfaEnabled !== undefined && (
+                  <button type="button" className="btn btn-ghost h-8 px-2 text-[11.5px]" disabled={pending} onClick={() => setAccessFor(member)}>
+                    Freigaben
+                  </button>
+                )}
                 {member.isActive && (
                   <button type="button" className="btn btn-ghost h-8 px-2 text-[11.5px]" disabled={pending} onClick={() => reinvite(member)}>
                     Neuer Link
@@ -149,6 +190,8 @@ export function TeamManager({ members }: { members: TeamMember[] }) {
           </li>
         ))}
       </ul>
+
+      {accessFor && <MemberAccessDialog key={accessFor.id} member={accessFor} onClose={() => setAccessFor(null)} />}
 
       <form onSubmit={submit} className="mt-4 grid gap-2 border-t border-line pt-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
         <label className="flex flex-col gap-1">

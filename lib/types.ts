@@ -64,7 +64,28 @@ export type User = {
   lastLoginAt: string | null;
   /** Owners (server allowlist) may invite and deactivate team members. */
   isOwner?: boolean;
+  mfaEnabled?: boolean;
+  /** Second factor is mandatory but not set up yet: only the setup page works. */
+  mfaSetupRequired?: boolean;
 };
+
+export type MfaStatus = { enabled: boolean; enabledAt?: string | null; recoveryCodesLeft: number; required: boolean };
+
+export type MfaSetup = { secret: string; qrCode: string; expiresAt: string };
+
+export type DeviceSession = {
+  id: string;
+  device: string;
+  ipAddress?: string | null;
+  createdAt: string;
+  lastUsedAt: string;
+  expiresAt: string;
+  isCurrent: boolean;
+};
+
+export type ShareItem = { id: string; label: string; detail?: string | null; category?: string | null; shared: boolean; own: boolean };
+
+export type MemberAccess = { credentials: ShareItem[]; mailboxes: ShareItem[] };
 
 export type TeamMemberStatus = "owner" | "active" | "invited" | "invite_expired" | "deactivated";
 
@@ -78,6 +99,7 @@ export type TeamMember = {
   lastLoginAt?: string | null;
   inviteExpiresAt?: string | null;
   invitedBy?: string | null;
+  mfaEnabled?: boolean;
 };
 
 export type TeamInvite = { member: TeamMember; inviteUrl: string; expiresAt: string };
@@ -190,6 +212,8 @@ export type Credential = {
   tags?: string[];
   updatedAt: string;
   updatedBy: string | null;
+  /** False for entries that are only shared for viewing. */
+  canEdit?: boolean;
 };
 
 export type CredentialInput = {

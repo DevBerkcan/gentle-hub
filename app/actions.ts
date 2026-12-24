@@ -2,13 +2,15 @@
 
 import { resolveMx } from "node:dns/promises";
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import { SESSION_COOKIE, SESSION_MAX_AGE } from "@/lib/constants";
 import { getSessionToken } from "@/lib/session";
 import type { ActionFailure, ActionResult, LoginState } from "@/lib/action-types";
 import type {
+  MemberAccess,
+  MfaSetup,
   SeoContentInput,
   SeoSettingsInput,
   TenderCompany,
@@ -72,6 +74,7 @@ const SECURE_COOKIE = process.env.NODE_ENV === "production";
 export async function loginAction(_previous: LoginState, formData: FormData): Promise<LoginState> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
+  const code = String(formData.get("code") ?? "").trim() || null;
 
   if (!email || !password) {
     return { error: "Bitte E-Mail-Adresse und Passwort eingeben." };
@@ -79,9 +82,15 @@ export async function loginAction(_previous: LoginState, formData: FormData): Pr
 
   let response;
   try {
-    response = await api.login(email, password);
+    const incoming = await headers();
+    response = await api.login(email, password, code, {
+      ip: incoming.get("x-real-ip") ?? incoming.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null,
+      agent: incoming.get("user-agent"),
+    });
   } catch (error) {
     if (error instanceof ApiError) {
+      if (error.code === "mfa_required") return { step: "code" };
+      if (error.code?.startsWith("mfa_")) return { step: "code", error: error.message };
       if (error.status === 429) {
         return { error: "Zu viele Fehlversuche. Bitte in einigen Minuten erneut versuchen." };
       }
@@ -102,7 +111,7 @@ export async function loginAction(_previous: LoginState, formData: FormData): Pr
     maxAge: SESSION_MAX_AGE,
   });
 
-  redirect("/");
+  redirect(response.user.mfaSetupRequired ? "/sicherheit" : "/");
 }
 
 export async function logoutAction(): Promise<void> {
@@ -118,6 +127,49 @@ export async function logoutAction(): Promise<void> {
   const store = await cookies();
   store.delete(SESSION_COOKIE);
   redirect("/login");
+}
+
+// ---------------------------------------------------------------------------
+// Second factor, devices and shares
+// ---------------------------------------------------------------------------
+
+export async function startMfaSetupAction(password: string, code: string | null): Promise<ActionResult<{ setup: MfaSetup }>> {
+  return tenderAction(async (token) => ({ setup: await api.mfaSetup(token, { password, code }) }), []);
+}
+
+/** No revalidation here: the page must stay until the recovery codes are saved. */
+export async function enableMfaAction(code: string): Promise<ActionResult<{ recoveryCodes: string[] }>> {
+  return tenderAction((token) => api.mfaEnable(token, code), []);
+}
+
+export async function renewRecoveryCodesAction(password: string, code: string): Promise<ActionResult<{ recoveryCodes: string[] }>> {
+  return tenderAction((token) => api.mfaRecoveryCodes(token, { password, code }), []);
+}
+
+export async function revokeSessionAction(id: string | null): Promise<ActionResult> {
+  return tenderAction(async (token) => {
+    if (id) await api.revokeSession(token, id);
+    else await api.revokeOtherSessions(token);
+    return {};
+  }, ["/settings"]);
+}
+
+export async function resetMemberMfaAction(id: string): Promise<ActionResult> {
+  return tenderAction(async (token) => {
+    await api.resetMemberMfa(token, id);
+    return {};
+  }, ["/settings"]);
+}
+
+export async function loadMemberAccessAction(id: string): Promise<ActionResult<{ access: MemberAccess }>> {
+  return tenderAction(async (token) => ({ access: await api.memberAccess(token, id) }), []);
+}
+
+export async function saveMemberAccessAction(id: string, input: { credentialIds: string[]; mailboxIds: string[] }): Promise<ActionResult> {
+  return tenderAction(async (token) => {
+    await api.saveMemberAccess(token, id, input);
+    return {};
+  }, ["/settings"]);
 }
 
 export async function changePasswordAction(input: {

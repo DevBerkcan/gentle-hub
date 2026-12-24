@@ -82,7 +82,7 @@ export function CredentialRow({ credential }: { credential: Credential }) {
           )}
         </div>
 
-        <CredentialActions credential={credential} />
+        {credential.canEdit !== false && <CredentialActions credential={credential} />}
       </div>
     </article>
   );
