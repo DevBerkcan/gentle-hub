@@ -33,6 +33,7 @@ import type { SeoOverview, SeoDetail, SeoSettingsInput, SeoKeywords, SeoAiVisibi
   EstimateSettings,
   EstimateUpdateInput,
   PriceCatalogEntry,
+  ManualReplyTemplate,
   ReplyDraft,
   ReplyPurpose,
   ReplySettings,
@@ -385,14 +386,34 @@ export const api = {
       timeoutMs: 75_000,
     }),
 
+  /** Tests form values before saving; without a typed password the stored one of `connectionId` is used. */
+  testUnsavedEmailConnection: (token: string, connectionId: string | null, connection: EmailConnectionInput) =>
+    request<ConnectionTestResult>("/api/ai/connections/email/test", {
+      method: "POST",
+      token,
+      body: { connectionId, connection },
+      timeoutMs: 75_000,
+    }),
+
+  setEmailConnectionState: (token: string, id: string, state: { isEnabled?: boolean; analysisEnabled?: boolean }) =>
+    request<EmailConnection>(`/api/ai/connections/email/${encodeURIComponent(id)}/state`, { method: "PUT", token, body: state }),
+
+  removeEmailConnection: (token: string, id: string) =>
+    request<void>(`/api/ai/connections/email/${encodeURIComponent(id)}`, { method: "DELETE", token }),
+
+  syncAllEmailConnections: (token: string) =>
+    request<{ requestedAt: string; connectionIds: string[] }>("/api/ai/connections/email/sync-all", { method: "POST", token, body: {} }),
+
   syncEmailConnection: (token: string, id: string) =>
     request<{ jobId: string }>(`/api/ai/connections/email/${encodeURIComponent(id)}/sync`, { method: "POST", token, body: {} }),
 
   emailConnectionEvents: (token: string, id: string) =>
     request<{ items: EmailConnectionEvent[] }>(`/api/ai/connections/email/${encodeURIComponent(id)}/events?take=20`, { token }),
 
-  emails: (token: string, filter: { connectionId?: string; customerOnly?: boolean; importance?: string } = {}) => {
-    const params = new URLSearchParams({ take: "100" });
+  emails: (token: string, filter: { connectionId?: string; customerOnly?: boolean; importance?: string; unread?: boolean; skip?: number; take?: number } = {}) => {
+    const params = new URLSearchParams({ take: String(filter.take ?? 100) });
+    if (filter.unread) params.set("unread", "true");
+    if (filter.skip) params.set("skip", String(filter.skip));
     if (filter.connectionId) params.set("connectionId", filter.connectionId);
     if (filter.customerOnly) params.set("customerOnly", "true");
     if (filter.importance) params.set("importance", filter.importance);
@@ -400,6 +421,18 @@ export const api = {
   },
 
   email: (token: string, id: string) => request<EmailDetail>(`/api/ai/emails/${encodeURIComponent(id)}`, { token }),
+
+  setEmailRead: (token: string, id: string, read: boolean) =>
+    request<void>(`/api/ai/emails/${encodeURIComponent(id)}/read`, { method: "PUT", token, body: { read } }),
+
+  markAllEmailsRead: (token: string, connectionId: string | null) =>
+    request<{ marked: number }>("/api/ai/emails/read-all", { method: "POST", token, body: { connectionId } }),
+
+  manualReplyTemplate: (token: string, id: string) =>
+    request<ManualReplyTemplate>(`/api/ai/emails/${encodeURIComponent(id)}/reply/manual`, { token }),
+
+  createManualReply: (token: string, id: string, input: { subject: string; body: string }) =>
+    request<{ reply: ReplyDraft }>(`/api/ai/emails/${encodeURIComponent(id)}/reply/manual`, { method: "POST", token, body: input }),
 
   reanalyzeEmail: (token: string, id: string) =>
     request<{ jobId: string }>(`/api/ai/emails/${encodeURIComponent(id)}/reanalyze`, { method: "POST", token, body: {} }),

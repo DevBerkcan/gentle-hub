@@ -49,7 +49,7 @@ export default async function AiConnectionsPage({ searchParams }: Props) {
           <EmptyState
             icon={<IconMail className="h-4 w-4" />}
             title="Noch kein Postfach verbunden"
-            description="Füge zuerst das Testpostfach hinzu. Echte Postfächer erst, wenn der Ablauf mit Testdaten funktioniert."
+            description="Füge deine Postfächer hinzu. Alle Mails erscheinen danach gemeinsam im Posteingang."
           />
         ) : (
           <div className="grid gap-4 xl:grid-cols-2">
@@ -115,8 +115,8 @@ async function MailboxCard({ connection }: { connection: EmailConnection }) {
       </header>
 
       <div className="flex flex-wrap gap-1.5 text-[10px] font-semibold">
-        <Chip tone={connection.isEnabled ? "ok" : "off"}>{connection.isEnabled ? "Aktiv" : "Deaktiviert"}</Chip>
-        <Chip tone={connection.analysisEnabled ? "ok" : "off"}>{connection.analysisEnabled ? "KI-Analyse an" : "KI-Analyse aus"}</Chip>
+        <Chip tone={connection.isEnabled ? "ok" : "off"}>{connection.isEnabled ? "Aktiv" : "Pausiert"}</Chip>
+        <Chip tone={connection.analysisEnabled ? "ok" : "off"}>{connection.analysisEnabled ? "KI an" : "KI aus"}</Chip>
         <Chip tone={healthy ? "ok" : "error"}>
           {connection.lastSyncAt ? (healthy ? "Synchronisiert" : "Fehler beim Abruf") : "Noch nicht abgerufen"}
         </Chip>
@@ -133,10 +133,12 @@ async function MailboxCard({ connection }: { connection: EmailConnection }) {
         <Meta label="SMTP">
           {connection.smtpHost}:{connection.smtpPort} ({connection.smtpSecurity === "ssl" ? "SSL/TLS" : "STARTTLS"})
         </Meta>
-        <Meta label="Letzte Synchronisierung">
+        <Meta label="Letzter Abruf">
           <span title={formatDateTime(connection.lastSyncAt)}>{formatRelative(connection.lastSyncAt)}</span>
         </Meta>
-        <Meta label="Übernommene E-Mails">{connection.messageCount}</Meta>
+        <Meta label="E-Mails">
+          {connection.messageCount} · {connection.unreadCount} ungelesen
+        </Meta>
       </dl>
 
       {connection.lastError && (
@@ -146,7 +148,7 @@ async function MailboxCard({ connection }: { connection: EmailConnection }) {
         </p>
       )}
 
-      <MailboxActions id={connection.id} enabled={connection.isEnabled} />
+      <MailboxActions id={connection.id} address={connection.emailAddress} enabled={connection.isEnabled} analysis={connection.analysisEnabled} />
 
       <details className="border-t border-line pt-3">
         <summary className="cursor-pointer text-[11.5px] font-semibold text-ink">Verlauf & Fehlerhistorie ({events.length})</summary>

@@ -1,5 +1,6 @@
 "use server";
 
+import { resolveMx } from "node:dns/promises";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -466,6 +467,133 @@ export async function testEmailConnectionAction(id: string): Promise<ActionResul
     const result = await api.testEmailConnection(token, id);
     revalidatePath("/ai/connections");
     return { ok: true, result };
+  } catch (error) {
+    return toFailure(error);
+  }
+}
+
+/** Tests what is in the form right now. Nothing is stored; the password only passes through to the API. */
+export async function testUnsavedEmailConnectionAction(
+  id: string | null,
+  input: EmailConnectionInput,
+): Promise<ActionResult<{ result: ConnectionTestResult }>> {
+  const token = await getSessionToken();
+  if (!token) return noSession();
+
+  try {
+    return { ok: true, result: await api.testUnsavedEmailConnection(token, id, input) };
+  } catch (error) {
+    return toFailure(error);
+  }
+}
+
+/**
+ * Finds the netcup mail server of a domain via its MX records. mail.<domain> also reaches the
+ * server, but its certificate is only valid for *.netcup.net, so TLS needs this name.
+ */
+export async function findMailServerAction(emailAddress: string): Promise<ActionResult<{ host: string | null }>> {
+  const token = await getSessionToken();
+  if (!token) return noSession();
+
+  const domain = emailAddress.trim().toLowerCase().split("@")[1] ?? "";
+  if (!/^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain)) return { ok: true, host: null };
+
+  try {
+    const records = await resolveMx(domain);
+    const match = records.find((record) => /^mx[a-z0-9-]*\.netcup\.net$/i.test(record.exchange));
+    return { ok: true, host: match?.exchange.toLowerCase() ?? null };
+  } catch {
+    return { ok: true, host: null };
+  }
+}
+
+export async function setMailboxStateAction(id: string, state: { isEnabled?: boolean; analysisEnabled?: boolean }): Promise<ActionResult> {
+  const token = await getSessionToken();
+  if (!token) return noSession();
+
+  try {
+    await api.setEmailConnectionState(token, id, state);
+    revalidatePath("/ai", "layout");
+    return { ok: true };
+  } catch (error) {
+    return toFailure(error);
+  }
+}
+
+export async function removeMailboxAction(id: string): Promise<ActionResult> {
+  const token = await getSessionToken();
+  if (!token) return noSession();
+
+  try {
+    await api.removeEmailConnection(token, id);
+    revalidatePath("/ai", "layout");
+    return { ok: true };
+  } catch (error) {
+    return toFailure(error);
+  }
+}
+
+export async function syncAllMailboxesAction(): Promise<ActionResult<{ requestedAt: string; connectionIds: string[] }>> {
+  const token = await getSessionToken();
+  if (!token) return noSession();
+
+  try {
+    return { ok: true, ...(await api.syncAllEmailConnections(token)) };
+  } catch (error) {
+    return toFailure(error);
+  }
+}
+
+/** Polled by "Jetzt aktualisieren" until every mailbox has reported back. */
+export async function mailboxStatusAction(): Promise<ActionResult<{ items: Pick<EmailConnection, "id" | "lastSyncAt" | "lastSyncStatus">[] }>> {
+  const token = await getSessionToken();
+  if (!token) return noSession();
+
+  try {
+    const { items } = await api.emailConnections(token);
+    return { ok: true, items: items.map(({ id, lastSyncAt, lastSyncStatus }) => ({ id, lastSyncAt, lastSyncStatus })) };
+  } catch (error) {
+    return toFailure(error);
+  }
+}
+
+export async function setEmailReadAction(id: string, read: boolean): Promise<ActionResult> {
+  const token = await getSessionToken();
+  if (!token) return noSession();
+
+  try {
+    await api.setEmailRead(token, id, read);
+    revalidatePath("/ai/emails");
+    return { ok: true };
+  } catch (error) {
+    return toFailure(error);
+  }
+}
+
+export async function markAllEmailsReadAction(connectionId: string | null): Promise<ActionResult> {
+  const token = await getSessionToken();
+  if (!token) return noSession();
+
+  try {
+    await api.markAllEmailsRead(token, connectionId);
+    revalidatePath("/ai/emails");
+    return { ok: true };
+  } catch (error) {
+    return toFailure(error);
+  }
+}
+
+export async function createManualReplyAction(
+  emailId: string,
+  input: { subject: string; body: string },
+): Promise<ActionResult<{ approvalId: string | null }>> {
+  const token = await getSessionToken();
+  if (!token) return noSession();
+
+  try {
+    const { reply } = await api.createManualReply(token, emailId, input);
+    revalidatePath("/ai", "layout");
+    return { ok: true, approvalId: reply.approvalId ?? null };
   } catch (error) {
     return toFailure(error);
   }

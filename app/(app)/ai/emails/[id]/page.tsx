@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ApiError } from "@/lib/api";
-import { getCrmStatusData, getEmailCrmLinkData, getEmailData, getEmailRepliesData, getEmailWorkData, getLeadCheckData, getSupportForEmailData } from "@/lib/data";
+import { getCrmStatusData, getEmailCrmLinkData, getEmailData, getEmailRepliesData, getEmailWorkData, getLeadCheckData, getManualReplyTemplateData, getSupportForEmailData } from "@/lib/data";
 import { REQUEST_TYPE_LABELS } from "@/lib/ai-format";
 import { formatDate, formatDateTime, isOlderThanMinutes } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -10,6 +10,7 @@ import type { EmailIntelligenceResult } from "@/lib/types";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmailList, ImportanceBadge } from "@/components/ai/email-list";
 import { ReanalyzeButton } from "@/components/ai/mailbox-actions";
+import { MarkAsRead, MarkUnreadButton } from "@/components/ai/email-read-state";
 import { CrmLinkCard } from "@/components/ai/crm-link-card";
 import { StartEstimateButton } from "@/components/ai/approval-actions";
 import { ReplyPanel } from "@/components/ai/reply-panel";
@@ -42,28 +43,91 @@ export default async function AiEmailPage({ params }: PageParams) {
     throw error;
   }
 
-  const [crmLink, crmStatus, work, replies, ticket, leadCheck] = await Promise.all([
+  const [crmLink, crmStatus, work, replies, ticket, leadCheck, replyTemplate] = await Promise.all([
     getEmailCrmLinkData(id),
     getCrmStatusData(),
     getEmailWorkData(id),
     getEmailRepliesData(id),
     getSupportForEmailData(id),
     getLeadCheckData(id),
+    getManualReplyTemplateData(id),
   ]);
   const analysis = email.analysis;
   const result = parse(analysis?.resultJson);
 
+  // With an analysis the text is the reference beside it; without one it is the content of the page.
+  const message = (
+    <>
+      <section className="card p-4" aria-labelledby="body-heading">
+        <h2 id="body-heading" className="text-[12.5px] font-semibold text-ink">
+          Nachricht
+        </h2>
+        <p className="mt-1 text-[10.5px] text-subtle">
+          An: {email.toAddresses || "–"}
+          {email.ccAddresses ? ` · Cc: ${email.ccAddresses}` : ""}
+          {email.hadHtml ? " · HTML in Text umgewandelt" : ""}
+        </p>
+        {email.bodyPurged ? (
+          <p className="mt-3 text-[12px] text-muted">Der Text wurde nach Ablauf der Aufbewahrungsfrist gelöscht.</p>
+        ) : (
+          <pre
+            className={cn(
+              "mt-3 overflow-auto whitespace-pre-wrap break-words font-sans leading-relaxed text-ink-2",
+              analysis ? "max-h-[28rem] text-[12px]" : "text-[13px]",
+            )}
+          >
+            {email.bodyText || "(leer)"}
+            {email.bodyTruncated && "\n[… gekürzt]"}
+          </pre>
+        )}
+      </section>
+
+      {email.attachments.length > 0 && (
+        <section className="card p-4" aria-labelledby="attachments-heading">
+          <h2 id="attachments-heading" className="text-[12.5px] font-semibold text-ink">
+            Anhänge
+          </h2>
+          <ul className="mt-2 flex flex-col gap-1.5">
+            {email.attachments.map((attachment, index) => (
+              <li key={index} className="flex items-center gap-2 text-[11.5px]">
+                <span
+                  className={cn(
+                    "rounded-[5px] px-1.5 py-0.5 text-[9.5px] font-semibold",
+                    attachment.verdict === "allowed" && "bg-emerald-50 text-emerald-700",
+                    attachment.verdict === "blocked" && "bg-slate-100 text-slate-600",
+                    attachment.verdict === "dangerous" && "bg-rose-50 text-rose-700",
+                  )}
+                >
+                  {attachment.verdict === "allowed" ? "geprüft" : attachment.verdict === "dangerous" ? "gefährlich" : "nicht analysiert"}
+                </span>
+                <span className="min-w-0 flex-1 truncate text-ink">{attachment.fileName}</span>
+                <span className="text-subtle">{Math.max(1, Math.round(attachment.sizeBytes / 1024))} KB</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-[10.5px] text-subtle">Anhänge werden nur beschrieben, nicht geöffnet oder gespeichert.</p>
+        </section>
+      )}
+    </>
+  );
+
   return (
     <div className="flex flex-col gap-6">
+      <MarkAsRead id={email.id} isRead={email.isRead} />
       <Link href="/ai/emails" className="inline-flex w-fit items-center gap-1 text-[11.5px] font-semibold text-muted hover:text-ink">
         <IconChevronLeft className="h-3.5 w-3.5" />
         Alle E-Mails
       </Link>
       <PageHeader
-        eyebrow={`${email.connectionLabel} · ${formatDateTime(email.receivedAt)}`}
+        eyebrow={`${email.connectionLabel === email.connectionAddress ? email.connectionAddress : `${email.connectionLabel} (${email.connectionAddress})`} · ${formatDateTime(email.receivedAt)}`}
         title={email.subject || "(ohne Betreff)"}
         description={`Von ${email.fromName ? `${email.fromName} <${email.fromAddress}>` : email.fromAddress ?? "unbekannt"}`}
-        action={<ReanalyzeButton id={email.id} />}
+        action={
+          <div className="flex flex-wrap items-start justify-end gap-2">
+            <MarkUnreadButton id={email.id} />
+            {email.connectionAnalysisEnabled && <ReanalyzeButton id={email.id} analyzed={Boolean(analysis)} />}
+          </div>
+        }
       />
 
       {analysis?.injectionSuspected && (
@@ -118,15 +182,20 @@ export default async function AiEmailPage({ params }: PageParams) {
               </p>
             </section>
           ) : (
-            <section className="card p-5 text-[12.5px] text-muted">
-              {email.status === "queued"
-                ? "Die Analyse ist eingeplant und läuft beim nächsten Job-Durchlauf."
-                : email.status === "skipped"
-                  ? "Diese Nachricht ging an mehrere verbundene Postfächer und wurde bereits dort analysiert."
-                  : email.status === "failed"
-                    ? "Die Analyse ist fehlgeschlagen. Details stehen in der Workflow-Historie."
-                    : "Für dieses Postfach ist die KI-Analyse ausgeschaltet."}
-            </section>
+            <>
+              {message}
+              <p className="px-1 text-[11.5px] text-muted">
+                {email.status === "queued"
+                  ? "Die Analyse ist eingeplant und läuft beim nächsten Job-Durchlauf."
+                  : email.status === "skipped"
+                    ? "Diese Nachricht ging an mehrere verbundene Postfächer und wurde bereits dort analysiert."
+                    : email.status === "failed"
+                      ? "Die Analyse ist fehlgeschlagen. Details stehen in der Workflow-Historie."
+                      : email.connectionAnalysisEnabled
+                        ? "Diese Nachricht wurde nicht automatisch analysiert (übernommen oder vor dem Einschalten der KI eingegangen)."
+                        : "Für dieses Postfach ist die KI ausgeschaltet. Einschalten kannst du sie unter „Verbindungen“."}
+              </p>
+            </>
           )}
 
           {analysis && (
@@ -180,7 +249,13 @@ export default async function AiEmailPage({ params }: PageParams) {
 
           {ticket && <SupportTicketCard ticket={ticket} />}
 
-          {analysis && <ReplyPanel emailId={email.id} replies={replies} canOffer={work.estimate?.status === "approved"} />}
+          <ReplyPanel
+            emailId={email.id}
+            replies={replies}
+            template={replyTemplate}
+            canDraft={Boolean(analysis) && email.connectionAnalysisEnabled}
+            canOffer={work.estimate?.status === "approved"}
+          />
 
           {email.thread.length > 0 && (
             <section className="flex flex-col gap-3" aria-labelledby="thread-heading">
@@ -199,51 +274,7 @@ export default async function AiEmailPage({ params }: PageParams) {
           {analysis?.isCustomerRequest && (
             <CrmLinkCard emailId={email.id} link={crmLink} crmConfigured={crmStatus?.configured ?? false} />
           )}
-          <section className="card p-4" aria-labelledby="body-heading">
-            <h2 id="body-heading" className="text-[12.5px] font-semibold text-ink">
-              Nachricht
-            </h2>
-            <p className="mt-1 text-[10.5px] text-subtle">
-              An: {email.toAddresses || "–"}
-              {email.ccAddresses ? ` · Cc: ${email.ccAddresses}` : ""}
-              {email.hadHtml ? " · HTML in Text umgewandelt" : ""}
-            </p>
-            {email.bodyPurged ? (
-              <p className="mt-3 text-[12px] text-muted">Der Text wurde nach Ablauf der Aufbewahrungsfrist gelöscht.</p>
-            ) : (
-              <pre className="mt-3 max-h-[28rem] overflow-auto whitespace-pre-wrap break-words font-sans text-[12px] leading-relaxed text-ink-2">
-                {email.bodyText || "(leer)"}
-                {email.bodyTruncated && "\n[… gekürzt]"}
-              </pre>
-            )}
-          </section>
-
-          {email.attachments.length > 0 && (
-            <section className="card p-4" aria-labelledby="attachments-heading">
-              <h2 id="attachments-heading" className="text-[12.5px] font-semibold text-ink">
-                Anhänge
-              </h2>
-              <ul className="mt-2 flex flex-col gap-1.5">
-                {email.attachments.map((attachment, index) => (
-                  <li key={index} className="flex items-center gap-2 text-[11.5px]">
-                    <span
-                      className={cn(
-                        "rounded-[5px] px-1.5 py-0.5 text-[9.5px] font-semibold",
-                        attachment.verdict === "allowed" && "bg-emerald-50 text-emerald-700",
-                        attachment.verdict === "blocked" && "bg-slate-100 text-slate-600",
-                        attachment.verdict === "dangerous" && "bg-rose-50 text-rose-700",
-                      )}
-                    >
-                      {attachment.verdict === "allowed" ? "geprüft" : attachment.verdict === "dangerous" ? "gefährlich" : "nicht analysiert"}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate text-ink">{attachment.fileName}</span>
-                    <span className="text-subtle">{Math.max(1, Math.round(attachment.sizeBytes / 1024))} KB</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-2 text-[10.5px] text-subtle">Anhänge werden nur beschrieben, nicht geöffnet oder gespeichert.</p>
-            </section>
-          )}
+          {analysis && message}
         </aside>
       </div>
     </div>

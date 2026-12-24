@@ -408,6 +408,8 @@ export type EmailConnection = {
   consecutiveFailures: number;
   lastUid?: number | null;
   messageCount: number;
+  unreadCount: number;
+  senderName?: string | null;
   updatedAt: string;
   updatedBy?: string | null;
 };
@@ -428,6 +430,20 @@ export type EmailConnectionInput = {
   folder: string;
   isEnabled: boolean;
   analysisEnabled: boolean;
+  senderName: string;
+  /** Only when adding: days of existing mail to take over (0 = only new mail). */
+  importDays?: number;
+};
+
+/** Sender, recipient and signature for a self-written reply; the sender is always the receiving mailbox. */
+export type ManualReplyTemplate = {
+  fromAddress: string;
+  fromName: string;
+  toAddress?: string | null;
+  toName?: string | null;
+  subject: string;
+  signature: string;
+  unavailableReason?: string | null;
 };
 
 export type ConnectionTestResult = {
@@ -444,6 +460,8 @@ export type EmailListItem = {
   id: string;
   connectionId: string;
   connectionLabel: string;
+  connectionAddress: string;
+  isRead: boolean;
   fromAddress?: string | null;
   fromName?: string | null;
   subject?: string | null;
@@ -482,6 +500,9 @@ export type EmailDetail = {
   id: string;
   connectionId: string;
   connectionLabel: string;
+  connectionAddress: string;
+  connectionAnalysisEnabled: boolean;
+  isRead: boolean;
   fromAddress?: string | null;
   fromName?: string | null;
   toAddresses?: string | null;
@@ -743,7 +764,7 @@ export type Briefing = {
   createdAt: string;
 };
 
-export type ReplyPurpose = "acknowledge" | "offer" | "followup" | "report";
+export type ReplyPurpose = "acknowledge" | "offer" | "followup" | "report" | "manual";
 
 export type ReplyStatus = "pending_approval" | "sent" | "rejected" | "superseded" | "failed";
 

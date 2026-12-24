@@ -130,6 +130,24 @@ export const getEmailConnectionEventsData = cache(async (id: string) => {
   return response.items;
 });
 
+export const EMAILS_PER_PAGE = 50;
+
+/** One page of the shared inbox; one extra row tells whether there is a next page. */
+export const getInboxPageData = cache(
+  async (connectionId: string | undefined, customerOnly: boolean, importance: string | undefined, unread: boolean, page: number) => {
+    const { token } = await requireAuth();
+    const { items } = await api.emails(token, {
+      connectionId, customerOnly, importance, unread, skip: (page - 1) * EMAILS_PER_PAGE, take: EMAILS_PER_PAGE + 1,
+    });
+    return { emails: items.slice(0, EMAILS_PER_PAGE), hasMore: items.length > EMAILS_PER_PAGE };
+  },
+);
+
+export const getManualReplyTemplateData = cache(async (emailId: string) => {
+  const { token } = await requireAuth();
+  return api.manualReplyTemplate(token, emailId);
+});
+
 export const getEmailsData = cache(async (connectionId?: string, customerOnly?: boolean, importance?: string) => {
   const { token } = await requireAuth();
   const response = await api.emails(token, { connectionId, customerOnly, importance });

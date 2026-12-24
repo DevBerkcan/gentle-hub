@@ -69,7 +69,8 @@ export function ReplyReview({
 
   return (
     <div className="flex flex-col gap-6">
-      {editable && <DraftReviewBox review={review} version={version} />}
+      {/* Self-written replies are only proofread when the mailbox has AI on. */}
+      {editable && (review || reply.purpose !== "manual") && <DraftReviewBox review={review} version={version} />}
 
       {editable && (
         <ApprovalDecision
@@ -86,7 +87,7 @@ export function ReplyReview({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="reply-heading" className="flex items-center gap-2 text-[14px] font-semibold text-ink">
             <IconMail className="h-4 w-4 text-accent" />
-            {reply.purpose === "offer" ? "Angebotsmail" : reply.purpose === "followup" ? "Nachfass-Mail" : reply.purpose === "report" ? "Monatsbericht" : "Antwort an den Kunden"}
+            {reply.purpose === "offer" ? "Angebotsmail" : reply.purpose === "followup" ? "Nachfass-Mail" : reply.purpose === "report" ? "Monatsbericht" : reply.purpose === "manual" ? "Eigene Antwort" : "Antwort an den Kunden"}
           </h2>
           {editable && (
             <button type="button" onClick={save} disabled={pending || !dirty} className="btn btn-secondary h-8 text-[11.5px]">
